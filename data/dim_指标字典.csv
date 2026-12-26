@@ -1,0 +1,9 @@
+﻿指标编码,指标名称,风险域编码,风险域,主体类型码,指标单位,指标方向码,指标方向,数据粒度,权重,阈值方法码,阈值方法,参考阈值,计算口径,责任人
+ar_overdue_rate_3m,近3月应收账款逾期率,CREDIT,客户信用风险,CUSTOMER,%,UP_BAD,越大越坏,M,3.0,QUANTILE,分位数,0.05,近 3 个月逾期应收账款 / 近 3 个月应收账款总额；按客户、按月滚动,李四（风险经理）
+ar_turnover_days,应收账款周转天数,CREDIT,客户信用风险,CUSTOMER,天,UP_BAD,越大越坏,M,2.0,ROBUST,稳健基准(中位数±MAD),90.0,平均应收账款余额 / 营业收入 × 当期天数；越大表示回款越慢,李四（风险经理）
+cash_short_debt_ratio,现金短债比,FINANCE,财务流动性风险,CUSTOMER,倍,DOWN_BAD,越小越坏,M,3.0,ROBUST,稳健基准(中位数±MAD),0.8,货币资金 + 交易性金融资产 / 短期有息负债；越小越危险,李四（风险经理）
+debt_asset_ratio,资产负债率,FINANCE,财务流动性风险,CUSTOMER,%,UP_BAD,越大越坏,M,2.5,QUANTILE,分位数,0.7,负债总额 / 资产总额；越大越危险,李四（风险经理）
+interest_coverage,利息保障倍数,FINANCE,财务流动性风险,CUSTOMER,倍,DOWN_BAD,越小越坏,M,2.5,ROBUST,稳健基准(中位数±MAD),2.0,息税前利润 / 利息费用；越小越危险,李四（风险经理）
+litigation_amount,新增涉诉金额,COMPLIANCE,合规与涉诉风险,CUSTOMER,元,UP_BAD,越大越坏,M,2.0,THRESHOLD,固定阈值,1000000.0,当期新增涉诉案件标的金额合计（元）,赵六（业务处理人）
+top1_customer_ratio,第一大客户收入占比,CREDIT,客户信用风险,CUSTOMER,%,UP_BAD,越大越坏,M,1.5,QUANTILE,分位数,0.3,第一大客户销售收入 / 当期销售收入；越大集中度越高,李四（风险经理）
+supplier_delivery_ontime,供应商交付准时率,SUPPLY,供应链履约风险,SUPPLIER,%,DOWN_BAD,越小越坏,M,3.0,ROBUST,稳健基准(中位数±MAD),0.9,按期交付订单数 / 当期应交付订单数；越小越危险,王五（财务分析）

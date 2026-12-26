@@ -1,0 +1,1246 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>企业风险预警平台 · 可视化重制版</title>
+<style>
+:root{
+  --bg:#f4f6fa; --surface:#fff; --line:#e6eaf0; --line2:#f1f3f8;
+  --text:#101828; --text2:#475467; --text3:#98a2b3;
+  --primary:#2563eb; --primary2:#1d4ed8; --primary-soft:#eef4ff;
+  --critical:#d92d20; --high:#f79009; --medium:#dcaa0b; --low:#12b76a;
+  --teal:#0e9384; --purple:#7f56d9; --slate:#475467;
+  --shadow:0 1px 2px rgba(16,24,40,.04),0 4px 14px rgba(16,24,40,.04);
+  --radius:10px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--text);
+  font:14px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+button,select,input{font-family:inherit;font-size:13px;color:var(--text)}
+button{cursor:pointer}
+a{color:var(--primary);text-decoration:none}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-thumb{background:#d6dce6;border-radius:8px}
+::-webkit-scrollbar-track{background:transparent}
+
+/* ---------- 布局 ---------- */
+.app{display:grid;grid-template-columns:220px 1fr;min-height:100vh}
+.side{background:var(--surface);border-right:1px solid var(--line);padding:18px 12px;
+  position:sticky;top:0;height:100vh;overflow-y:auto;display:flex;flex-direction:column}
+.brand{display:flex;align-items:center;gap:10px;padding:4px 8px 20px}
+.brand .ico{width:32px;height:32px;border-radius:9px;background:linear-gradient(135deg,#2563eb,#0e9384);
+  display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:15px;flex:none}
+.brand b{font-size:14px;letter-spacing:.2px;display:block;line-height:1.25}
+.brand small{color:var(--text3);font-size:11px}
+.nav{display:flex;flex-direction:column;gap:3px}
+.nav button{display:flex;align-items:center;gap:10px;width:100%;border:0;background:transparent;
+  padding:9px 11px;border-radius:8px;text-align:left;color:var(--text2);font-size:13px;transition:.15s}
+.nav button:hover{background:var(--line2);color:var(--text)}
+.nav button.on{background:var(--primary-soft);color:var(--primary2);font-weight:600}
+.nav .ni{width:18px;text-align:center;font-size:14px;opacity:.9}
+.nav .nb{margin-left:auto;background:#f2f4f7;color:var(--text3);border-radius:10px;
+  padding:0 6px;font-size:10px;font-weight:600}
+.nav button.on .nb{background:#dbe7ff;color:var(--primary2)}
+.side-foot{margin-top:auto;padding:12px 10px 2px;border-top:1px solid var(--line2);
+  font-size:11px;color:var(--text3);line-height:1.7}
+.main{min-width:0;display:flex;flex-direction:column}
+.topbar{background:var(--surface);border-bottom:1px solid var(--line);padding:0 22px;
+  height:60px;display:flex;align-items:center;gap:14px;position:sticky;top:0;z-index:20}
+.topbar h1{font-size:16px;margin:0;font-weight:650;letter-spacing:.2px}
+.topbar .sub{font-size:11px;color:var(--text3);border-left:1px solid var(--line);padding-left:14px}
+.topbar .sp{flex:1}
+.pill{font-size:11px;background:#ecfdf3;color:#027a48;border:1px solid #abefc6;
+  border-radius:20px;padding:3px 10px;font-weight:600}
+.filterbar{background:var(--surface);border-bottom:1px solid var(--line);padding:10px 22px;
+  display:flex;gap:10px;align-items:center;flex-wrap:wrap;position:sticky;top:60px;z-index:19}
+.fg{display:flex;align-items:center;gap:6px}
+.fg label{font-size:11px;color:var(--text3);white-space:nowrap}
+.sel{border:1px solid var(--line);background:#fff;border-radius:7px;padding:6px 26px 6px 9px;
+  font-size:12px;outline:none;appearance:none;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='6'><path d='M1 1l4 4 4-4' fill='none' stroke='%2398a2b3' stroke-width='1.5'/></svg>");
+  background-repeat:no-repeat;background-position:right 9px center;min-width:96px}
+.sel:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(37,99,235,.1)}
+.inp{border:1px solid var(--line);background:#fff;border-radius:7px;padding:6px 10px;
+  font-size:12px;outline:none;width:190px}
+.inp:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(37,99,235,.1)}
+.btn{border:1px solid var(--line);background:#fff;border-radius:7px;padding:6px 12px;font-size:12px;
+  transition:.15s;white-space:nowrap}
+.btn:hover{border-color:var(--primary);color:var(--primary)}
+.btn.primary{background:var(--primary);border-color:var(--primary);color:#fff;font-weight:600}
+.btn.primary:hover{background:var(--primary2);color:#fff}
+.btn.ghost{background:var(--primary-soft);border-color:#dbe7ff;color:var(--primary2)}
+.reset{margin-left:auto;font-size:11px;color:var(--text3);background:none;border:0}
+.reset:hover{color:var(--primary)}
+.content{padding:18px 22px 40px;max-width:1680px;width:100%}
+.page{display:none}.page.on{display:block}
+
+/* ---------- 通用组件 ---------- */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  box-shadow:var(--shadow);overflow:hidden}
+.card-hd{padding:13px 16px;border-bottom:1px solid var(--line2);display:flex;
+  align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.card-hd h3{margin:0;font-size:13.5px;font-weight:650}
+.card-hd .desc{font-size:11px;color:var(--text3);font-weight:400;margin-left:8px}
+.card-bd{padding:14px 16px}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.g6{grid-template-columns:repeat(6,minmax(0,1fr))}
+.g-2-1{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
+.g-1-2{grid-template-columns:minmax(0,1fr) minmax(0,2fr)}
+@media(max-width:1250px){.g6{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(2,1fr)}
+  .g-2-1,.g-1-2,.g3{grid-template-columns:1fr}}
+@media(max-width:760px){.g2,.g4,.g6{grid-template-columns:1fr}.app{grid-template-columns:1fr}
+  .side{position:static;height:auto}.filterbar{position:static}.topbar{position:static}}
+
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  padding:14px 15px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.kpi .lb{font-size:11.5px;color:var(--text2);display:flex;align-items:center;gap:6px}
+.kpi .lb .dot{width:7px;height:7px;border-radius:50%;flex:none}
+.kpi .v{font-size:26px;font-weight:700;letter-spacing:-.5px;margin-top:6px;line-height:1.1}
+.kpi .u{font-size:12px;color:var(--text3);font-weight:500;margin-left:3px}
+.kpi .ft{font-size:11px;color:var(--text3);margin-top:5px}
+.kpi .spark{position:absolute;right:10px;bottom:8px;opacity:.85}
+.tag{display:inline-flex;align-items:center;gap:4px;font-size:11px;padding:2px 8px;
+  border-radius:5px;font-weight:600;white-space:nowrap}
+.tag.gray{background:#f2f4f7;color:#475467}
+.tag.blue{background:#eff4ff;color:#1d4ed8}
+.tag.red{background:#fef3f2;color:#b42318}
+.tag.orange{background:#fffaeb;color:#b54708}
+.tag.yellow{background:#fefbe8;color:#a15c00}
+.tag.green{background:#ecfdf3;color:#027a48}
+.tag.purple{background:#f4f3ff;color:#5925dc}
+.tag.teal{background:#ecfdfa;color:#0e7090}
+.sev-CRITICAL{background:#fef3f2;color:#b42318}
+.sev-HIGH{background:#fffaeb;color:#b54708}
+.sev-MEDIUM{background:#fefbe8;color:#a15c00}
+.sev-LOW{background:#ecfdf3;color:#027a48}
+.st-OPEN{background:#fef3f2;color:#b42318}.st-ACK{background:#eff4ff;color:#1d4ed8}
+.st-DISPOSING{background:#ecfdfa;color:#0e7090}.st-CLOSED{background:#ecfdf3;color:#027a48}
+.st-IGNORED,.st-MERGED{background:#f2f4f7;color:#667085}
+.st-DONE{background:#ecfdf3;color:#027a48}.st-PENDING{background:#fffaeb;color:#b54708}
+.st-ACCEPTED,.st-PROCESSING{background:#eff4ff;color:#1d4ed8}
+.st-PENDING_REVIEW{background:#f4f3ff;color:#5925dc}
+.st-CANCELED{background:#f2f4f7;color:#667085}
+
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th{text-align:left;background:#f8fafc;color:var(--text2);font-weight:600;font-size:11.5px;
+  padding:9px 10px;border-bottom:1px solid var(--line);white-space:nowrap;position:sticky;top:0;z-index:2}
+td{padding:9px 10px;border-bottom:1px solid var(--line2);color:var(--text)}
+tbody tr:hover{background:#f8fbff}
+tbody tr{cursor:default}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+.tbl-wrap{max-height:420px;overflow:auto}
+.tbl-wrap.short{max-height:300px}
+.tbl-wrap.tall{max-height:none;overflow:visible}
+.tbl-wrap tr.grp td{background:#f8fafc;color:var(--text3);font-size:10.5px;font-weight:700;
+  padding:5px 10px;border-bottom:1px solid var(--line);letter-spacing:.04em}
+.tbl-wrap tr.grp:hover{background:#f8fafc}
+.empty{padding:44px 16px;text-align:center;color:var(--text3);font-size:12.5px}
+
+/* 图表 */
+.chart{width:100%;overflow:visible}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.chart text{font-family:inherit}
+.gridline{stroke:#eef1f6;stroke-width:1}
+.axis-txt{fill:#98a2b3;font-size:10px}
+.axis-txt.y{fill:#98a2b3;font-size:10px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;align-items:center;font-size:11px;color:var(--text2)}
+.legend i{width:9px;height:9px;border-radius:2px;display:inline-block;margin-right:5px;vertical-align:-1px}
+#tip{position:fixed;pointer-events:none;z-index:999;background:#101828;color:#fff;
+  padding:8px 11px;border-radius:7px;font-size:11.5px;line-height:1.65;box-shadow:0 8px 24px rgba(0,0,0,.22);
+  display:none;max-width:290px;white-space:normal}
+#tip b{color:#fff}
+.toast{position:fixed;top:72px;left:50%;transform:translateX(-50%);z-index:1000;
+  background:#101828;color:#fff;padding:10px 18px;border-radius:8px;font-size:12.5px;
+  box-shadow:0 8px 24px rgba(0,0,0,.2);opacity:0;transition:.25s;pointer-events:none}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(4px)}
+
+/* 预警中心 */
+.ev-layout{display:grid;grid-template-columns:minmax(340px,1fr) minmax(400px,1.25fr);gap:14px;align-items:start}
+@media(max-width:1100px){.ev-layout{grid-template-columns:1fr}}
+.ev-list{max-height:660px;overflow-y:auto}
+.ev{padding:11px 14px;border-bottom:1px solid var(--line2);cursor:pointer;transition:.12s;border-left:3px solid transparent}
+.ev:hover{background:#f8fbff}
+.ev.on{background:var(--primary-soft);border-left-color:var(--primary)}
+.ev .r1{display:flex;align-items:center;gap:7px;margin-bottom:4px}
+.ev .ttl{font-size:12.8px;font-weight:600;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ev .r2{display:flex;gap:12px;font-size:11px;color:var(--text3);flex-wrap:wrap}
+.ev .r2 b{color:var(--text2);font-weight:500}
+.detail-hd{padding:16px 18px;border-bottom:1px solid var(--line2)}
+.detail-hd h2{font-size:15.5px;margin:6px 0 8px;line-height:1.5}
+.detail-bd{padding:16px 18px;max-height:590px;overflow-y:auto}
+.sec-t{font-size:11.5px;color:var(--text3);font-weight:600;letter-spacing:.4px;margin:18px 0 9px;
+  display:flex;align-items:center;gap:7px}
+.sec-t:first-child{margin-top:0}
+.sec-t::after{content:"";flex:1;height:1px;background:var(--line2)}
+.kv{display:grid;grid-template-columns:88px 1fr;gap:7px 12px;font-size:12.5px}
+.kv .k{color:var(--text3)}
+.callout{background:#f8fafc;border:1px solid var(--line);border-left:3px solid var(--primary);
+  border-radius:7px;padding:11px 13px;font-size:12.5px;color:var(--text2);line-height:1.75}
+.callout.warn{background:#fffaeb;border-color:#fedf89;border-left-color:var(--high);color:#93370d}
+.steps{display:flex;align-items:center;gap:0;flex-wrap:wrap;margin:4px 0 2px}
+.step{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--text3)}
+.step .cir{width:20px;height:20px;border-radius:50%;background:#f2f4f7;color:var(--text3);
+  display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700}
+.step.done .cir{background:var(--primary);color:#fff}
+.step.done{color:var(--primary2);font-weight:600}
+.step .arw{color:#d0d5dd;margin:0 6px;font-size:11px}
+.cmp{margin:8px 0}
+.cmp .row{display:grid;grid-template-columns:150px 1fr 92px;gap:10px;align-items:center;
+  font-size:11.5px;padding:6px 0}
+.cmp .bar{height:9px;background:#f2f4f7;border-radius:6px;position:relative;overflow:hidden}
+.cmp .bar i{position:absolute;left:0;top:0;bottom:0;border-radius:6px}
+.cmp .bar .thr{position:absolute;top:-3px;bottom:-3px;width:2px;background:#101828;opacity:.55}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;padding-top:14px;border-top:1px solid var(--line2)}
+
+/* 画像 */
+.profile{display:grid;grid-template-columns:230px 1fr;gap:16px}
+@media(max-width:900px){.profile{grid-template-columns:1fr}}
+.pf-item{padding:9px 0;border-bottom:1px dashed var(--line2);font-size:12px}
+.pf-item:last-child{border:0}
+.pf-item .k{color:var(--text3);font-size:11px}
+.pf-item .v{font-weight:600;margin-top:1px}
+.timeline{position:relative;padding-left:16px}
+.timeline::before{content:"";position:absolute;left:4px;top:4px;bottom:4px;width:2px;background:var(--line)}
+.tl{position:relative;padding:0 0 14px 6px;font-size:12px}
+.tl::before{content:"";position:absolute;left:-16px;top:5px;width:8px;height:8px;border-radius:50%;
+  background:var(--primary);border:2px solid #fff;box-shadow:0 0 0 1px var(--primary)}
+.tl .d{color:var(--text3);font-size:11px}
+
+/* 流程 / 漏斗 */
+.flow{display:flex;align-items:stretch;gap:0;overflow-x:auto;padding:6px 0}
+.flow .node{flex:1;min-width:112px;background:#f8fafc;border:1px solid var(--line);
+  border-radius:8px;padding:11px 10px;text-align:center;position:relative}
+.flow .node b{display:block;font-size:12px;margin-bottom:3px}
+.flow .node small{font-size:10.5px;color:var(--text3)}
+.flow .node .cnt{font-size:18px;font-weight:700;color:var(--primary2);margin-top:5px}
+.flow .sep{display:flex;align-items:center;color:#d0d5dd;padding:0 5px;font-size:15px}
+.gate{display:flex;gap:12px;padding:12px 0;border-bottom:1px dashed var(--line2)}
+.gate:last-child{border:0}
+.gate .g-ico{width:34px;height:34px;border-radius:8px;background:var(--primary-soft);
+  color:var(--primary2);display:flex;align-items:center;justify-content:center;font-size:15px;flex:none;font-weight:700}
+.gate b{font-size:12.5px}
+.gate p{margin:3px 0 0;font-size:11.5px;color:var(--text3);line-height:1.6}
+.gate .g-num{margin-left:auto;text-align:right;flex:none}
+.gate .g-num b{font-size:17px;color:var(--primary2)}
+.hint{background:#f8fafc;border:1px solid var(--line);border-radius:8px;padding:11px 13px;
+  font-size:12px;color:var(--text2);line-height:1.75}
+.hint b{color:var(--text)}
+.note{font-size:11px;color:var(--text3);line-height:1.7;margin-top:8px}
+.seg{display:inline-flex;background:#f2f4f7;border-radius:7px;padding:2px;gap:2px}
+.seg button{border:0;background:transparent;padding:5px 11px;border-radius:5px;font-size:11.5px;color:var(--text2)}
+.seg button.on{background:#fff;color:var(--primary2);font-weight:600;box-shadow:0 1px 3px rgba(16,24,40,.1)}
+.stat-row{display:flex;justify-content:space-between;align-items:center;padding:9px 0;
+  border-bottom:1px dashed var(--line2);font-size:12.5px}
+.stat-row:last-child{border:0}
+.stat-row .k{color:var(--text2)}
+.stat-row .v{font-weight:700}
+.mini-bar{height:6px;background:#f2f4f7;border-radius:4px;overflow:hidden;margin-top:5px}
+.mini-bar i{display:block;height:100%;border-radius:4px}
+.file{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px dashed var(--line2);font-size:12px}
+.file:last-child{border:0}
+.file .fi{width:28px;height:28px;border-radius:6px;background:#f2f4f7;color:var(--text2);
+  display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex:none}
+.file .fd{margin-left:auto;color:var(--text3);font-size:11px;text-align:right}
+.kbd{background:#f2f4f7;border:1px solid var(--line);border-radius:4px;padding:1px 5px;font-size:11px}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand">
+      <div class="ico">R</div>
+      <div><b>企业风险预警平台</b><small>Risk Early-Warning Console</small></div>
+    </div>
+    <nav class="nav" id="nav"></nav>
+    <div class="side-foot">
+      数据窗口 <b id="sfPeriod"></b><br>
+      200 主体 · 8 指标 · 24 期<br>
+      零依赖离线单文件 · v1.0
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <h1 id="pageTitle">总览驾驶舱</h1>
+      <span class="sub" id="pageSub">管理层每天 5 分钟看趋势与待办</span>
+      <span class="sp"></span>
+      <span class="pill" id="asOf">● 数据已加载</span>
+      <div class="fg"><label>视角</label>
+        <select class="sel" id="roleSel">
+          <option value="boss">钱七 · 管理层</option>
+          <option value="lisi">李四 · 风险经理</option>
+          <option value="zhaoliu">赵六 · 业务处理人</option>
+        </select>
+      </div>
+      <button class="btn" id="btnHelp">使用说明</button>
+    </header>
+
+    <div class="filterbar">
+      <div class="fg"><label>时间范围</label><select class="sel" id="fPeriod"></select></div>
+      <div class="fg"><label>风险域</label><select class="sel" id="fDomain"></select></div>
+      <div class="fg"><label>预警等级</label><select class="sel" id="fSeverity"></select></div>
+      <div class="fg"><label>所属机构</label><select class="sel" id="fOrg"></select></div>
+      <div class="fg"><label>事件状态</label><select class="sel" id="fStatus"></select></div>
+      <div class="fg"><label>搜索</label><input class="inp" id="fKeyword" placeholder="主体名称 / 事件标题 / 编号"></div>
+      <button class="btn ghost" id="btnDemo">▶ 一键演示处置闭环</button>
+      <button class="reset" id="btnReset">重置全部筛选</button>
+    </div>
+
+    <div class="content">
+      <section class="page on" id="p-overview"></section>
+      <section class="page" id="p-alerts"></section>
+      <section class="page" id="p-closure"></section>
+      <section class="page" id="p-profile"></section>
+      <section class="page" id="p-indicators"></section>
+      <section class="page" id="p-eval"></section>
+      <section class="page" id="p-data"></section>
+    </div>
+  </div>
+</div>
+<div id="tip"></div>
+<div class="toast" id="toast"></div>
+
+<script id="dataScript">/*__RISK_DATA__*/</script>
+<script>
+"use strict";
+/* ==================================================================
+   企业风险预警平台 · 可视化重制版
+   零依赖：图表全部自绘 SVG，数据内嵌，双击 index.html 即可离线打开
+   ================================================================== */
+const D = window.RISK_DATA;
+const $ = (s, r=document) => r.querySelector(s);
+const $$ = (s, r=document) => Array.from(r.querySelectorAll(s));
+const fmtInt = n => (n==null?"-":Math.round(n).toLocaleString("zh-CN"));
+const fmtPct = (x,d=1) => (x==null?"-":(x*100).toFixed(d)+"%");
+const fmtMoney = n => n==null?"-":"¥"+Math.round(n).toLocaleString("zh-CN");
+const fmtWan = n => n==null?"-":"¥"+(n/10000).toFixed(1)+"万";
+const fmtVal = (v,unit) => {
+  if(v==null) return "-";
+  if(unit==="%") return (v*100).toFixed(2)+"%";
+  if(unit==="元") return "¥"+Math.round(v).toLocaleString("zh-CN");
+  return (+v).toFixed(2)+(unit||"");
+};
+const SEV = {}; D.dims.severity.forEach(s=>SEV[s.code]=s);
+const sevName = c => SEV[c]?SEV[c].name:c;
+const sevColor = c => SEV[c]?SEV[c].color:"#98a2b3";
+const statusName = c => D.dims.status[c]||c;
+const tStatusName = c => D.dims.ticketStatus[c]||c;
+const resultName = c => D.dims.result[c]||c;
+const domainName = c => (D.dims.domains.find(x=>x.code===c)||{}).name||c;
+const domainColor = c => (D.dims.domains.find(x=>x.code===c)||{}).color||"#98a2b3";
+const indBy = c => D.dims.indicators.find(x=>x.code===c)||{};
+const MONTH = m => m?m.slice(0,7):"";
+const shortM = m => m?m.slice(2,7):"";
+
+/* ---------------- 全局筛选状态 ---------------- */
+const S = {page:"overview", period:"ALL", domain:"ALL", severity:"ALL", org:"ALL",
+           status:"ALL", keyword:"", role:"boss", event:null, entity:null,
+           ind:D.dims.indicators[0].code, sevTab:"ALL", evStatus:"ALL", evRule:"ALL",
+           evSort:"severity", chartMetric:"newEvents", sensInd:D.dims.indicators[0].code,
+           sensFactor:1.0, tkStatus:"ALL", demo:0};
+
+function filteredEvents(){
+  const kw = S.keyword.trim().toLowerCase();
+  return D.events.filter(e=>{
+    if(S.period!=="ALL" && MONTH(e.detectedAt)<S.period) return false;
+    if(S.domain!=="ALL" && e.domainCode!==S.domain) return false;
+    if(S.severity!=="ALL" && e.severity!==S.severity) return false;
+    if(S.org!=="ALL" && e.mgmtOrgName!==S.org) return false;
+    if(S.status!=="ALL" && e.status!==S.status) return false;
+    if(kw && !(e.entityName+e.title+e.eventNo+e.ruleName).toLowerCase().includes(kw)) return false;
+    return true;
+  });
+}
+function countBy(arr, key){const o={};arr.forEach(x=>o[key(x)]=(o[key(x)]||0)+1);return o;}
+const sum = (a,f) => a.reduce((s,x)=>s+(f(x)||0),0);
+
+/* ---------------- SVG 图表引擎 ---------------- */
+const SVGNS = "http://www.w3.org/2000/svg";
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
+function tip(t){return `data-tip="${esc(t)}"`;}
+function svg(w,h,body,extra=""){return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid meet" ${extra}>${body}</svg>`;}
+function txt(x,y,s,cls="axis-txt",anchor="start",size=10,extra=""){
+  return `<text x="${x}" y="${y}" class="${cls}" text-anchor="${anchor}" font-size="${size}" ${extra}>${esc(s)}</text>`;
+}
+function niceMax(v){
+  if(!v||v<=0) return 10;
+  const p=Math.pow(10,Math.floor(Math.log10(v)));
+  const n=v/p; const s=n<=1?1:n<=2?2:n<=2.5?2.5:n<=5?5:10;
+  return s*p;
+}
+function grid(w,h,pad,maxV,labels,fmt,steps=4){
+  let o="";
+  for(let i=0;i<=steps;i++){
+    const y=pad.t+(h-pad.t-pad.b)*i/steps;
+    o+=`<line class="gridline" x1="${pad.l}" y1="${y}" x2="${w-pad.r}" y2="${y}"/>`;
+    o+=txt(pad.l-7,y+3,fmt(maxV*(1-i/steps)),"axis-txt y","end",10);
+  }
+  const n=labels.length;
+  const step=Math.max(1,Math.ceil(n/(Math.max(2,Math.floor((w-pad.l-pad.r)/52)))));
+  for(let i=0;i<n;i+=step){
+    const x=pad.l+(w-pad.l-pad.r)*(n===1?0.5:i/(n-1));
+    o+=txt(x,h-pad.b+15,labels[i],"axis-txt","middle",10);
+  }
+  return o;
+}
+const chartBox=(el,html)=>{el.innerHTML=html;};
+
+/* 折线 / 面积图 */
+function chartLine(el,labels,series,opt={}){
+  const w=opt.w||720,h=opt.h||230,pad=opt.pad||{l:46,r:14,t:14,b:26};
+  const rawMax=Math.max(0,...series.flatMap(s=>s.values),opt.hline!=null&&isFinite(opt.hline)?opt.hline:0);
+  const maxV=niceMax(rawMax>0?rawMax:1)*(opt.headroom||1.05);
+  const minV=opt.minV||0;
+  const X=i=>pad.l+(w-pad.l-pad.r)*(labels.length===1?0.5:i/(labels.length-1));
+  const Y=v=>pad.t+(h-pad.t-pad.b)*(1-(v-minV)/(maxV-minV||1));
+  let o=grid(w,h,pad,maxV,labels,opt.fmtY||(v=>fmtInt(v)),opt.steps||4);
+  series.forEach(s=>{
+    const pts=s.values.map((v,i)=>`${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join(" ");
+    if(s.area){
+      const base=Y(minV);
+      o+=`<polygon points="${X(0)},${base} ${pts} ${X(s.values.length-1)},${base}" fill="${s.color}" opacity=".09"/>`;
+    }
+    o+=`<polyline points="${pts}" fill="none" stroke="${s.color}" stroke-width="${s.width||2.2}"
+        stroke-linejoin="round" stroke-linecap="round" ${s.dashed?'stroke-dasharray="5 4"':""}/>`;
+    s.values.forEach((v,i)=>{
+      o+=`<circle cx="${X(i)}" cy="${Y(v)}" r="3" fill="#fff" stroke="${s.color}" stroke-width="1.8"
+          ${tip(`${esc(labels[i])}<br><b>${esc(s.name)}：${esc(opt.fmtTip?opt.fmtTip(v):fmtInt(v))}</b>`)}/>`;
+    });
+  });
+  if(opt.hline!=null&&isFinite(opt.hline)){
+    const y=Y(opt.hline);
+    if(y>=pad.t-2&&y<=h-pad.b+2){
+      o+=`<line x1="${pad.l}" y1="${y}" x2="${w-pad.r}" y2="${y}" stroke="${opt.hlineColor||'#d92d20'}"
+          stroke-width="1.5" stroke-dasharray="6 4"/>`;
+      o+=txt(w-pad.r-3,y-5,opt.hlineLabel||"","axis-txt","end",10,`fill="${opt.hlineColor||'#d92d20'}"`);
+    }
+  }
+  chartBox(el,`<div class="chart">${svg(w,h,o)}</div>`);
+}
+
+/* 纵向柱状 / 堆叠柱 */
+function chartBarsV(el,labels,series,opt={}){
+  const w=opt.w||720,h=opt.h||230,pad=opt.pad||{l:44,r:12,t:14,b:28};
+  const totals=labels.map((_,i)=>series.reduce((s,x)=>s+(x.values[i]||0),0));
+  const maxV=niceMax(Math.max(1,...totals))*1.05;
+  const bw=(w-pad.l-pad.r)/labels.length;
+  const bar=Math.min(opt.barW||26,bw*0.68);
+  const Y=v=>pad.t+(h-pad.t-pad.b)*(1-v/(maxV||1));
+  let o=grid(w,h,pad,maxV,labels,opt.fmtY||(v=>fmtInt(v)));
+  labels.forEach((lb,i)=>{
+    const cx=pad.l+bw*(i+0.5); let acc=0;
+    series.forEach(s=>{
+      const v=s.values[i]||0; if(!v)return;
+      const y1=Y(acc+v),y2=Y(acc);
+      o+=`<rect x="${cx-bar/2}" y="${y1}" width="${bar}" height="${Math.max(1,y2-y1)}"
+          fill="${s.color}" rx="1" ${tip(`${esc(lb)}<br><b>${esc(s.name)}：${fmtInt(v)}</b>`)}/>`;
+      acc+=v;
+    });
+    if(opt.showTotal&&totals[i]) o+=txt(cx,Y(acc)-5,fmtInt(totals[i]),"axis-txt","middle",9.5);
+  });
+  chartBox(el,`<div class="chart">${svg(w,h,o)}</div>`);
+}
+
+/* 横向条形 */
+function chartBarsH(el,items,opt={}){
+  const w=opt.w||460,rowH=opt.rowH||27,pad={l:opt.labelW||108,r:opt.right||52,t:8,b:22};
+  const h=pad.t+pad.b+items.length*rowH;
+  const maxV=niceMax(Math.max(1,...items.map(x=>x.value)))*1.02;
+  let o="";
+  items.forEach((it,i)=>{
+    const y=pad.t+i*rowH, cy=y+rowH/2;
+    o+=txt(pad.l-8,cy+3.5,it.label,"axis-txt","end",10.5);
+    o+=`<rect x="${pad.l}" y="${cy-6}" width="${w-pad.l-pad.r}" height="12" rx="6" fill="#f2f4f7"/>`;
+    const bw=(w-pad.l-pad.r)*it.value/(maxV||1);
+    o+=`<rect x="${pad.l}" y="${cy-6}" width="${Math.max(2,bw)}" height="12" rx="6"
+        fill="${it.color||'#2563eb'}" ${tip(`<b>${esc(it.label)}</b><br>${esc(it.tip||fmtInt(it.value))}`)}/>`;
+    o+=txt(w-pad.r+6,cy+3.5,opt.fmtV?opt.fmtV(it.value):fmtInt(it.value),"axis-txt","start",10.5);
+  });
+  chartBox(el,`<div class="chart">${svg(w,h,o)}</div>`);
+}
+
+/* 环形图 */
+function chartDonut(el,items,opt={}){
+  const w=opt.w||300,h=opt.h||196,cx=w/2,cy=h/2,R=opt.R||70,r=opt.r||46;
+  const total=items.reduce((s,x)=>s+x.value,0);
+  let ang=-Math.PI/2,o="";
+  items.forEach(it=>{
+    const a=total?2*Math.PI*it.value/total:0, e=ang+a;
+    const p=(rad,t)=>[cx+rad*Math.cos(t),cy+rad*Math.sin(t)];
+    if(a>0.0001){
+      const [x1,y1]=p(R,ang),[x2,y2]=p(R,e),[x3,y3]=p(r,e),[x4,y4]=p(r,ang);
+      const laf=a>Math.PI?1:0;
+      o+=`<path d="M${x1} ${y1} A${R} ${R} 0 ${laf} 1 ${x2} ${y2} L${x3} ${y3} A${r} ${r} 0 ${laf} 0 ${x4} ${y4} Z"
+          fill="${it.color}" stroke="#fff" stroke-width="2" ${tip(`<b>${esc(it.label)}</b><br>${fmtInt(it.value)} 条 · ${fmtPct(total?it.value/total:0)}`)}/>`;
+    }
+    ang=e;
+  });
+  o+=txt(cx,cy-2,opt.centerV!=null?opt.centerV:fmtInt(total),"","middle",25,`font-weight="700" fill="#101828"`);
+  o+=txt(cx,cy+17,opt.centerL||"合计","axis-txt","middle",10.5);
+  const lg=`<div class="legend" style="margin-top:6px;justify-content:center;gap:12px">${items.map(it=>
+    `<span><i style="background:${it.color}"></i>${esc(it.label)} ${fmtInt(it.value)}</span>`).join("")}</div>`;
+  chartBox(el,`<div class="chart">${svg(w,h,o)}</div>${lg}`);
+}
+
+/* 热力图 */
+function chartHeat(el,matrix,xLabels,yLabels,opt={}){
+  const cw=opt.cw||27,ch=opt.ch||24,lw=opt.lw||92,tw=30;
+  const w=lw+matrix[0].length*cw+10,h=tw+matrix.length*ch+16;
+  let o="";
+  xLabels.forEach((x,j)=>o+=txt(lw+j*cw+cw/2,tw-7,shortM(x),"axis-txt","middle",9));
+  const maxV=Math.max(1,...matrix.flat());
+  const colors=opt.colors||["#f4f7fc","#dbe7ff","#a9c6ff","#6b9bff","#2563eb","#1d4ed8"];
+  matrix.forEach((row,i)=>{
+    o+=txt(lw-8,tw+i*ch+ch/2+3,yLabels[i],"axis-txt","end",10.5);
+    row.forEach((v,j)=>{
+      const t=Math.min(colors.length-1,Math.floor(v/maxV*(colors.length-1)+0.0001));
+      o+=`<rect x="${lw+j*cw}" y="${tw+i*ch}" width="${cw-2}" height="${ch-2}" rx="3"
+          fill="${v?colors[Math.max(1,t)]:colors[0]}" ${tip(`<b>${esc(yLabels[i])} · ${esc(xLabels[j])}</b><br>${fmtInt(v)} 条`)}/>`;
+      if(opt.showNum&&v) o+=txt(lw+j*cw+cw/2-1,tw+i*ch+ch/2+3,fmtInt(v),"axis-txt","middle",9);
+    });
+  });
+  chartBox(el,`<div class="chart" style="overflow-x:auto">${svg(w,h,o)}</div>`);
+}
+
+/* 控制图：折线 + 阈值线 + μ±3σ 带 */
+function chartControl(el,labels,values,opt={}){
+  const w=opt.w||720,h=opt.h||250,pad={l:56,r:16,t:16,b:28};
+  const mean=values.reduce((a,b)=>a+b,0)/(values.length||1);
+  const sd=Math.sqrt(values.reduce((a,b)=>a+(b-mean)**2,0)/(values.length||1));
+  const all=[...values,opt.threshold||0,mean+3*sd,mean-3*sd].filter(x=>isFinite(x));
+  let lo=Math.min(...all),hi=Math.max(...all);const mg=(hi-lo)*0.12||Math.abs(hi)*0.1||1;lo-=mg;hi+=mg;
+  const X=i=>pad.l+(w-pad.l-pad.r)*(labels.length===1?0.5:i/(labels.length-1));
+  const Y=v=>pad.t+(h-pad.t-pad.b)*(1-(v-lo)/(hi-lo||1));
+  let o="";
+  for(let i=0;i<=4;i++){
+    const y=pad.t+(h-pad.t-pad.b)*i/4,v=hi-(hi-lo)*i/4;
+    o+=`<line class="gridline" x1="${pad.l}" y1="${y}" x2="${w-pad.r}" y2="${y}"/>`;
+    o+=txt(pad.l-7,y+3,opt.fmtY?opt.fmtY(v):v.toFixed(2),"axis-txt y","end",10);
+  }
+  const step=Math.max(1,Math.ceil(labels.length/12));
+  for(let i=0;i<labels.length;i+=step) o+=txt(X(i),h-pad.b+15,shortM(labels[i]),"axis-txt","middle",9.5);
+  // σ 带
+  const yU=Y(mean+3*sd),yL=Y(mean-3*sd);
+  o+=`<rect x="${pad.l}" y="${yU}" width="${w-pad.l-pad.r}" height="${Math.max(1,yL-yU)}" fill="#2563eb" opacity=".055"/>`;
+  o+=`<line x1="${pad.l}" y1="${Y(mean)}" x2="${w-pad.r}" y2="${Y(mean)}" stroke="#2563eb" stroke-width="1.3" stroke-dasharray="5 4" opacity=".65"/>`;
+  o+=`<line x1="${pad.l}" y1="${yU}" x2="${w-pad.r}" y2="${yU}" stroke="#98a2b3" stroke-width="1" stroke-dasharray="3 4"/>`;
+  o+=`<line x1="${pad.l}" y1="${yL}" x2="${w-pad.r}" y2="${yL}" stroke="#98a2b3" stroke-width="1" stroke-dasharray="3 4"/>`;
+  if(opt.threshold!=null&&isFinite(opt.threshold)){
+    const y=Y(opt.threshold);
+    if(y>pad.t-2&&y<h-pad.b+2){
+      o+=`<line x1="${pad.l}" y1="${y}" x2="${w-pad.r}" y2="${y}" stroke="#d92d20" stroke-width="1.6" stroke-dasharray="6 4"/>`;
+      o+=txt(w-pad.r-3,y-5,"阈值 "+(opt.fmtY?opt.fmtY(opt.threshold):opt.threshold.toFixed(3)),"axis-txt","end",10,`fill="#d92d20"`);
+    }
+  }
+  const pts=values.map((v,i)=>`${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join(" ");
+  o+=`<polyline points="${pts}" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linejoin="round"/>`;
+  values.forEach((v,i)=>{
+    const bad=opt.threshold!=null&&(opt.direction==="DOWN_BAD"?v<opt.threshold:v>opt.threshold);
+    o+=`<circle cx="${X(i)}" cy="${Y(v)}" r="${bad?4:2.8}" fill="${bad?'#d92d20':'#fff'}"
+        stroke="${bad?'#d92d20':'#2563eb'}" stroke-width="1.8"
+        ${tip(`${esc(labels[i])}<br><b>${esc(opt.fmtTip?opt.fmtTip(v):v.toFixed(4))}</b>${bad?'<br>超出阈值':''}`)}/>`;
+  });
+  chartBox(el,`<div class="chart">${svg(w,h,o)}</div>`);
+  return {mean,sd,ucl:mean+3*sd,lcl:mean-3*sd};
+}
+
+/* 直方图 */
+function chartHist(el,values,bins,opt={}){
+  const w=opt.w||460,h=opt.h||190,pad={l:36,r:12,t:12,b:26};
+  const lo=Math.min(...values),hi=Math.max(...values),bw=(hi-lo)/(bins||14)||1;
+  const cnt=Array(bins||14).fill(0);
+  values.forEach(v=>{const i=Math.min(cnt.length-1,Math.floor((v-lo)/bw));cnt[i]++;});
+  const maxV=niceMax(Math.max(1,...cnt));
+  const cwid=(w-pad.l-pad.r)/cnt.length;
+  let o="";
+  for(let i=0;i<=4;i++){
+    const y=pad.t+(h-pad.t-pad.b)*i/4;
+    o+=`<line class="gridline" x1="${pad.l}" y1="${y}" x2="${w-pad.r}" y2="${y}"/>`;
+    o+=txt(pad.l-6,y+3,fmtInt(maxV*(1-i/4)),"axis-txt y","end",9.5);
+  }
+  cnt.forEach((c,i)=>{
+    const bh=(h-pad.t-pad.b)*c/maxV;
+    o+=`<rect x="${pad.l+i*cwid+1}" y="${h-pad.b-bh}" width="${cwid-2}" height="${Math.max(0,bh)}"
+        rx="2" fill="${opt.color||'#2563eb'}" opacity=".82"
+        ${tip(`区间 ${opt.fmtX?opt.fmtX(lo+i*bw):(lo+i*bw).toFixed(3)} ~ ${opt.fmtX?opt.fmtX(lo+(i+1)*bw):(lo+(i+1)*bw).toFixed(3)}<br><b>${c} 个主体</b>`)}/>`;
+  });
+  o+=txt(pad.l,h-6,opt.fmtX?opt.fmtX(lo):lo.toFixed(2),"axis-txt","start",9.5);
+  o+=txt(w-pad.r,h-6,opt.fmtX?opt.fmtX(hi):hi.toFixed(2),"axis-txt","end",9.5);
+  chartBox(el,`<div class="chart">${svg(w,h,o)}</div>`);
+}
+
+/* 散点 / 气泡 */
+function chartScatter(el,points,opt={}){
+  const w=opt.w||640,h=opt.h||260,pad={l:52,r:16,t:14,b:34};
+  const xs=points.map(p=>p.x),ys=points.map(p=>p.y);
+  const xmax=niceMax(Math.max(1,...xs))*1.05,ymax=niceMax(Math.max(1,...ys))*1.05;
+  const X=v=>pad.l+(w-pad.l-pad.r)*v/(xmax||1);
+  const Y=v=>h-pad.b-(h-pad.t-pad.b)*v/(ymax||1);
+  let o=grid(w,h,pad,ymax,[],opt.fmtY||(v=>fmtInt(v)));
+  for(let i=0;i<=5;i++){
+    const x=pad.l+(w-pad.l-pad.r)*i/5;
+    o+=`<line class="gridline" x1="${x}" y1="${pad.t}" x2="${x}" y2="${h-pad.b}" stroke-dasharray="3 4"/>`;
+    o+=txt(x,h-pad.b+15,(opt.fmtX||fmtInt)(xmax*i/5),"axis-txt","middle",9.5);
+  }
+  points.forEach(p=>{
+    o+=`<circle cx="${X(p.x)}" cy="${Y(p.y)}" r="${p.r||7}" fill="${p.color||'#2563eb'}"
+        opacity=".72" stroke="#fff" stroke-width="1.5" ${tip(`<b>${esc(p.label)}</b><br>${esc(p.tip||"")}`)}/>`;
+    if(p.showLabel) o+=txt(X(p.x),Y(p.y)-(p.r||7)-4,p.label,"axis-txt","middle",9.5);
+  });
+  chartBox(el,`<div class="chart">${svg(w,h,o)}</div>`);
+}
+
+/* 迷你 sparkline */
+function spark(values,color,w=76,h=26){
+  const lo=Math.min(...values),hi=Math.max(...values),rg=(hi-lo)||1;
+  const pts=values.map((v,i)=>`${(i/(values.length-1||1)*w).toFixed(1)},${(h-2-(v-lo)/rg*(h-4)).toFixed(1)}`).join(" ");
+  return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><polyline points="${pts}" fill="none"
+    stroke="${color}" stroke-width="1.8" stroke-linejoin="round"/></svg>`;
+}
+function legend(items){return `<div class="legend">${items.map(x=>`<span><i style="background:${x.color}"></i>${esc(x.name)}</span>`).join("")}</div>`;}
+function card(title,desc,body,tools=""){
+  return `<div class="card"><div class="card-hd"><h3>${esc(title)}${desc?`<span class="desc">${esc(desc)}</span>`:""}</h3>${tools}</div>
+    <div class="card-bd">${body}</div></div>`;
+}
+
+/* ---------------- 提示气泡 ---------------- */
+const tipEl=$("#tip"),toastEl=$("#toast");
+document.addEventListener("mouseover",e=>{
+  const t=e.target.closest&&e.target.closest("[data-tip]");
+  if(t){tipEl.innerHTML=t.getAttribute("data-tip");tipEl.style.display="block";}
+});
+document.addEventListener("mousemove",e=>{
+  if(tipEl.style.display==="block"){
+    let x=e.clientX+14,y=e.clientY+14;
+    if(x+300>window.innerWidth)x=e.clientX-300;
+    if(y+120>window.innerHeight)y=e.clientY-110;
+    tipEl.style.left=x+"px";tipEl.style.top=y+"px";
+  }
+});
+document.addEventListener("mouseout",e=>{
+  if(e.target.closest&&e.target.closest("[data-tip]"))tipEl.style.display="none";
+});
+let toastTimer;
+function toast(msg){toastEl.textContent=msg;toastEl.classList.add("on");clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>toastEl.classList.remove("on"),2600);}
+
+/* ---------------- 导航与筛选器初始化 ---------------- */
+const PAGES=[
+  {id:"overview",icon:"▦",name:"总览驾驶舱",sub:"管理层每天 5 分钟看趋势与待办"},
+  {id:"alerts",icon:"◈",name:"分级预警中心",sub:"按等级 / 状态 / 规则筛选，逐条看证据与建议动作"},
+  {id:"closure",icon:"⇄",name:"处置闭环",sub:"从发现到关单：状态机、SLA、工单与误报闸门"},
+  {id:"profile",icon:"◎",name:"主体风险画像",sub:"选一个主体，看它的 24 期过程波动与控制图"},
+  {id:"indicators",icon:"∑",name:"指标与规则",sub:"指标口径、描述统计、阈值方法与规则效果"},
+  {id:"eval",icon:"★",name:"效果评估",sub:"验收口径、告警负荷对照与阈值敏感性"},
+  {id:"data",icon:"▤",name:"数据资产",sub:"重新整理后的分层数据、字段字典与自检"},
+];
+function initNav(){
+  $("#nav").innerHTML=PAGES.map(p=>`<button data-page="${p.id}" class="${p.id===S.page?'on':''}">
+    <span class="ni">${p.icon}</span>${p.name}<span class="nb" id="nb-${p.id}"></span></button>`).join("");
+  $$("#nav button").forEach(b=>b.onclick=()=>go(b.dataset.page));
+  $("#nb-alerts").textContent=D.events.length;
+  $("#nb-closure").textContent=D.tickets.length;
+  $("#nb-profile").textContent=D.entities.length;
+  $("#nb-indicators").textContent=D.dims.indicators.length;
+}
+function go(id){
+  S.page=id;$$(".page").forEach(p=>p.classList.toggle("on",p.id==="p-"+id));
+  $$("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.page===id));
+  const p=PAGES.find(x=>x.id===id);$("#pageTitle").textContent=p.name;$("#pageSub").textContent=p.sub;
+  renderPage(id);window.scrollTo({top:0,behavior:"smooth"});
+}
+function fillSel(el,items,val){
+  el.innerHTML=items.map(([v,n])=>`<option value="${v}" ${v===val?"selected":""}>${esc(n)}</option>`).join("");
+}
+function initFilters(){
+  const periods=[["ALL","全部 24 期"]].concat(D.series.monthly.slice().reverse().map(m=>[m.month,m.month+" 起"]));
+  fillSel($("#fPeriod"),periods,"ALL");
+  fillSel($("#fDomain"),[["ALL","全部风险域"]].concat(D.dims.domains.map(d=>[d.code,d.name+(d.covered?"":" · 未接数据")])),"ALL");
+  fillSel($("#fSeverity"),[["ALL","全部等级"]].concat(D.dims.severity.map(s=>[s.code,s.name+"（"+s.slaHours+"h）"])),"ALL");
+  fillSel($("#fOrg"),[["ALL","全部机构"]].concat(D.dims.orgs.map(o=>[o,o])),"ALL");
+  fillSel($("#fStatus"),[["ALL","全部状态"]].concat(Object.entries(D.dims.status).map(([c,n])=>[c,n])),"ALL");
+  $("#fPeriod").onchange=e=>{S.period=e.target.value;applyGlobal();};
+  $("#fDomain").onchange=e=>{S.domain=e.target.value;applyGlobal();};
+  $("#fSeverity").onchange=e=>{S.severity=e.target.value;applyGlobal();};
+  $("#fOrg").onchange=e=>{S.org=e.target.value;applyGlobal();};
+  $("#fStatus").onchange=e=>{S.status=e.target.value;applyGlobal();};
+  $("#fKeyword").oninput=e=>{S.keyword=e.target.value;applyGlobal();};
+  $("#roleSel").onchange=e=>{S.role=e.target.value;toast("已切换视角：不同角色看到的待办与操作不同");renderPage(S.page);};
+  $("#btnReset").onclick=()=>{
+    Object.assign(S,{period:"ALL",domain:"ALL",severity:"ALL",org:"ALL",status:"ALL",keyword:""});
+    $("#fKeyword").value="";initFilters();applyGlobal();toast("筛选已重置");
+  };
+  $("#btnDemo").onclick=demoClosure;
+  $("#btnHelp").onclick=()=>go("data");
+}
+function applyGlobal(){
+  renderPage(S.page);
+}
+
+/* ---------------- 页面渲染总入口 ---------------- */
+function renderPage(id){
+  const ev=filteredEvents();
+  ({"overview":()=>renderOverview(ev),"alerts":()=>renderAlerts(ev),"closure":()=>renderClosure(ev),
+    "profile":renderProfile,"indicators":renderIndicators,"eval":renderEval,"data":renderData}[id])();
+}
+
+/* ================= 1. 总览驾驶舱 ================= */
+function renderOverview(ev){
+  const m=D.series.monthly, k=D.meta.kpi;
+  const kpis=[
+    {lb:"未闭环预警",v:fmtInt(k.openEvents+S.demo*-1),c:"#d92d20",ft:"需今天处理的存量",sp:m.map(x=>x.openStock)},
+    {lb:"紧急待办",v:fmtInt(k.criticalOpen),c:"#f79009",ft:"2 小时响应时限",sp:m.map(x=>x.critical)},
+    {lb:"超期事件",v:fmtInt(k.overdueEvents),c:"#dcaa0b",ft:"已过 SLA 截止时点",sp:m.map(x=>x.overdueEvents)},
+    {lb:"工单准确率",v:fmtPct(k.precision),c:"#12b76a",ft:"已闭环 "+k.doneTickets+" 张工单口径",sp:m.map(x=>x.doneTickets)},
+    {lb:"闭环率",v:fmtPct(k.closeRate+S.demo/D.meta.eventCount),c:"#2563eb",ft:"CLOSED / 全部事件",sp:m.map(x=>x.closedEvents)},
+    {lb:"累计涉及敞口",v:fmtWan(k.totalExposure),c:"#7f56d9",ft:"全部预警涉及金额",sp:m.map(x=>x.exposure)},
+  ];
+  const kpiHtml=kpis.map(x=>`<div class="kpi"><div class="lb"><span class="dot" style="background:${x.c}"></span>${x.lb}</div>
+    <div class="v" style="color:${x.c}">${x.v}</div><div class="ft">${x.ft}</div>
+    <div class="spark">${spark(x.sp,x.c)}</div></div>`).join("");
+
+  // 趋势主图
+  const labels=m.map(x=>x.month);
+  const metricSel=`<select class="sel" id="ovMetric">
+    <option value="newEvents" ${S.chartMetric==='newEvents'?'selected':''}>新增预警</option>
+    <option value="closedEvents" ${S.chartMetric==='closedEvents'?'selected':''}>闭环事件</option>
+    <option value="openStock" ${S.chartMetric==='openStock'?'selected':''}>未闭环存量</option>
+    <option value="overdueEvents" ${S.chartMetric==='overdueEvents'?'selected':''}>超期事件</option>
+    <option value="exposure" ${S.chartMetric==='exposure'?'selected':''}>涉及敞口(元)</option>
+    </select>`;
+  const metricName={"newEvents":"新增预警","closedEvents":"闭环事件","openStock":"未闭环存量","overdueEvents":"超期事件","exposure":"涉及敞口"};
+  const trendBody=`<div id="ovTrend"></div><div style="margin-top:8px">${legend([{name:metricName[S.chartMetric],color:"#2563eb"}])}</div>`;
+
+  const sevItems=D.dims.severity.slice().reverse().map(s=>({label:s.name,value:countBy(ev,x=>x.severity)[s.code]||0,color:s.color}));
+  const domItems=D.series.byDomain.filter(d=>d.events>0).map(d=>({label:d.domainName,value:d.events,
+    color:domainColor(d.domainCode),tip:`${d.events} 条 · 敞口 ${fmtWan(d.exposure)}`}));
+  const orgItems=D.series.byOrg.slice().sort((a,b)=>b.events-a.events).map(o=>({label:o.orgName,value:o.events,
+    color:"#2563eb",tip:`${o.events} 条 · 未闭环 ${o.openEvents} · 闭环率 ${fmtPct(o.closeRate)}`}));
+
+  const heatRows=D.dims.severity.slice().reverse().map(s=>m.map(x=>x[s.code.toLowerCase()]||0));
+  const todo=ev.filter(e=>e.status==="OPEN"||e.status==="ACK").sort((a,b)=>
+    (SEV[b.severity].order-SEV[a.severity].order)||(b.overdue-a.overdue)).slice(0,8);
+  const top=D.series.topEntities.slice(0,10);
+
+  $("#p-overview").innerHTML=`
+    <div class="grid g6" style="margin-bottom:14px">${kpiHtml}</div>
+    <div class="grid g-2-1" style="margin-bottom:14px">
+      ${card("月度趋势","按筛选后的口径查看 24 期变化",trendBody,metricSel)}
+      ${card("预警等级分布","当前筛选下的等级构成",`<div id="ovDonut"></div>`,`<span class="tag gray">共 ${ev.length} 条</span>`)}
+    </div>
+    <div class="grid g2" style="margin-bottom:14px">
+      ${card("风险域分布","9 域规划中已接数据 4 域",`<div id="ovDomain"></div>`)}
+      ${card("机构排名","按预警数量排序",`<div id="ovOrg"></div>`)}
+    </div>
+    <div class="grid g-2-1" style="margin-bottom:14px">
+      ${card("预警等级 × 月份","堆叠柱状，看告警是否集中在某几个月",`<div id="ovStack"></div>
+        <div style="margin-top:8px">${legend(D.dims.severity.slice().reverse().map(s=>({name:s.name,color:s.color})))}</div>`)}
+      ${card("我的待办","紧急 / 超期优先",`<div id="ovTodo"></div>`)}
+    </div>
+    <div class="grid g-1-2">
+      ${card("等级 × 月份热力图","深色代表该月该等级告警越多",`<div id="ovHeat"></div>`)}
+      ${card("高风险主体 Top10","按风险分排序，点击行可打开画像",`<div class="tbl-wrap short"><table><thead><tr>
+        <th>主体</th><th>机构</th><th>等级</th><th class="num">风险分</th><th class="num">事件数</th><th class="num">涉及敞口</th></tr></thead>
+        <tbody>${top.map(t=>`<tr data-ent="${t.id}" style="cursor:pointer">
+          <td><b>${esc(t.entityName)}</b><br><span style="color:var(--text3);font-size:11px">${esc(t.entityCode)} · ${esc(t.industryName)}</span></td>
+          <td>${esc(t.mgmtOrgName)}</td><td><span class="tag sev-${t.riskLevel}">${sevName(t.riskLevel)}</span></td>
+          <td class="num">${t.riskScore.toFixed(1)}</td><td class="num">${t.eventCount}</td>
+          <td class="num">${fmtWan(t.exposure)}</td></tr>`).join("")}</tbody></table></div>`)}
+    </div>
+    <div class="hint" style="margin-top:14px"><b>读图提示：</b>本页所有数字来自重新整理后的事实表；顶部 6 张卡片是全局口径（不随筛选变化），
+      下方图表与待办随上方筛选联动。演示数据集的处置侧尚未跑完，因此「超期事件 / 未闭环」偏高，属于数据现状而非平台能力问题。</div>`;
+
+  const drawTrend=()=>{
+    const key=S.chartMetric;
+    chartLine($("#ovTrend"),labels,[{name:metricName[key],color:"#2563eb",values:m.map(x=>x[key]),area:true}],
+      {h:240,fmtY:key==="exposure"?v=>fmtWan(v):v=>fmtInt(v),
+       fmtTip:key==="exposure"?v=>fmtWan(v):v=>fmtInt(v)+" 条"});
+  };
+  drawTrend();
+  $("#ovMetric").onchange=e=>{S.chartMetric=e.target.value;
+    $$("#ovTrend").length&&drawTrend();
+    $(".card-hd h3",$("#ovTrend").closest(".card")).innerHTML="月度趋势<span class=\"desc\">按筛选后的口径查看 24 期变化</span>";
+    $("#ovTrend").nextElementSibling.innerHTML=legend([{name:metricName[S.chartMetric],color:"#2563eb"}]);};
+  chartDonut($("#ovDonut"),sevItems,{centerV:fmtInt(ev.length),centerL:"预警事件"});
+  chartBarsH($("#ovDomain"),domItems,{labelW:118,fmtV:v=>fmtInt(v)+" 条"});
+  chartBarsH($("#ovOrg"),orgItems,{labelW:88,fmtV:v=>fmtInt(v)+" 条"});
+  chartBarsV($("#ovStack"),labels,D.dims.severity.slice().reverse().map(s=>({name:s.name,color:s.color,
+    values:m.map(x=>x[s.code.toLowerCase()]||0)})),{h:220});
+  chartHeat($("#ovHeat"),heatRows,labels,D.dims.severity.slice().reverse().map(s=>s.name),{cw:26,ch:22,lw:52});
+  $("#ovTodo").innerHTML=todo.length?todo.map(e=>`<div class="stat-row" style="align-items:flex-start">
+    <div style="flex:1;min-width:0"><div style="font-size:12px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"
+      ${tip(esc(e.title))}>${esc(e.title)}</div>
+      <div style="font-size:11px;color:var(--text3);margin-top:2px">${esc(e.entityName)} · ${esc(e.ownerUserName||"待派单")}</div></div>
+    <div style="text-align:right;flex:none;margin-left:8px"><span class="tag sev-${e.severity}">${sevName(e.severity)}</span>
+      ${e.overdue?'<div style="font-size:10px;color:#b42318;margin-top:3px">已超期</div>':''}</div></div>`).join(""):`<div class="empty">当前筛选下没有待办</div>`;
+  $$("#p-overview [data-ent]").forEach(tr=>tr.onclick=()=>{S.entity=+tr.dataset.ent;go("profile");});
+}
+
+/* ================= 2. 分级预警中心 ================= */
+function renderAlerts(ev){
+  let list=ev.filter(e=>(S.sevTab==="ALL"||e.severity===S.sevTab)&&
+    (S.evStatus==="ALL"||e.status===S.evStatus)&&(S.evRule==="ALL"||e.ruleCode===S.evRule));
+  const order={CRITICAL:4,HIGH:3,MEDIUM:2,LOW:1};
+  if(S.evSort==="severity")list.sort((a,b)=>order[b.severity]-order[a.severity]||b.riskScore-a.riskScore);
+  if(S.evSort==="amount")list.sort((a,b)=>b.impactAmount-a.impactAmount);
+  if(S.evSort==="time")list.sort((a,b)=>b.detectedAt.localeCompare(a.detectedAt));
+  if(S.evSort==="score")list.sort((a,b)=>b.riskScore-a.riskScore);
+  if(!list.find(x=>x.id===S.event))S.event=list.length?list[0].id:null;
+
+  const tabs=`<div class="seg" id="sevTabs">${[["ALL","全部"],...D.dims.severity.map(s=>[s.code,s.name])].map(([v,n])=>
+    `<button data-v="${v}" class="${S.sevTab===v?'on':''}">${n}${v!=="ALL"?` ${ev.filter(e=>e.severity===v).length}`:""}</button>`).join("")}</div>`;
+  const tools=`<div style="display:flex;gap:8px;flex-wrap:wrap">
+    <select class="sel" id="evStatus">${[["ALL","全部状态"],...Object.entries(D.dims.status)].map(([v,n])=>`<option value="${v}" ${S.evStatus===v?'selected':''}>${n}</option>`).join("")}</select>
+    <select class="sel" id="evRule" style="min-width:180px">${[["ALL","全部规则"],...D.dims.rules.map(r=>[r.code,r.name])].map(([v,n])=>`<option value="${v}" ${S.evRule===v?'selected':''}>${n}</option>`).join("")}</select>
+    <select class="sel" id="evSort">${[["severity","按等级"],["amount","按敞口"],["time","按时间"],["score","按风险分"]].map(([v,n])=>`<option value="${v}" ${S.evSort===v?'selected':''}>${n}</option>`).join("")}</select></div>`;
+
+  $("#p-alerts").innerHTML=`
+    <div class="grid g4" style="margin-bottom:14px">
+      ${D.dims.severity.slice().reverse().map(s=>{
+        const n=ev.filter(e=>e.severity===s.code).length,open=ev.filter(e=>e.severity===s.code&&e.status!=="CLOSED").length;
+        return `<div class="kpi" style="border-top:3px solid ${s.color}"><div class="lb"><span class="dot" style="background:${s.color}"></span>${s.name}级预警</div>
+          <div class="v" style="color:${s.color}">${n}<span class="u">条</span></div>
+          <div class="ft">未闭环 ${open} 条 · 响应时限 ${s.slaHours}h</div></div>`;}).join("")}
+    </div>
+    <div class="card" style="margin-bottom:14px"><div class="card-hd"><div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+      ${tabs}<span class="tag gray">筛出 ${list.length} 条</span></div>${tools}</div></div>
+    <div class="ev-layout">
+      <div class="card"><div class="card-hd"><h3>预警事件<span class="desc">点击任意一条查看证据链</span></h3>
+        <span class="tag blue">${list.length} 条</span></div>
+        <div class="ev-list" id="evList">${list.length?list.map(e=>`<div class="ev ${e.id===S.event?'on':''}" data-id="${e.id}">
+          <div class="r1"><span class="tag sev-${e.severity}">${sevName(e.severity)}</span>
+            <span class="tag st-${e.status}">${statusName(e.status)}</span><span class="ttl">${esc(e.title)}</span></div>
+          <div class="r2"><span><b>${esc(e.entityName)}</b></span><span>${esc(e.mgmtOrgName)}</span>
+            <span>${esc(e.detectedAt)}</span><span>${fmtWan(e.impactAmount)}</span>
+            ${e.overdue?'<span style="color:#b42318">已超期</span>':''}</div></div>`).join(""):`<div class="empty">当前条件下没有预警事件，试试放宽筛选</div>`}</div></div>
+      <div class="card"><div class="card-hd"><h3>事件详情与证据链</h3><span id="evNo" class="tag gray"></span></div>
+        <div id="evDetail"></div></div>
+    </div>`;
+  $("#sevTabs").onclick=e=>{const b=e.target.closest("button");if(!b)return;S.sevTab=b.dataset.v;renderAlerts(filteredEvents());};
+  $("#evStatus").onchange=e=>{S.evStatus=e.target.value;renderAlerts(filteredEvents());};
+  $("#evRule").onchange=e=>{S.evRule=e.target.value;renderAlerts(filteredEvents());};
+  $("#evSort").onchange=e=>{S.evSort=e.target.value;renderAlerts(filteredEvents());};
+  $$("#evList .ev").forEach(el=>el.onclick=()=>{S.event=+el.dataset.id;renderAlerts(filteredEvents());});
+  renderEventDetail();
+}
+function renderEventDetail(){
+  const e=D.events.find(x=>x.id===S.event);
+  const box=$("#evDetail");if(!box)return;
+  if(!e){box.innerHTML=`<div class="empty">← 点击左侧任意一条预警，查看触发指标、证据与建议动作</div>`;$("#evNo").textContent="";return;}
+  $("#evNo").textContent=e.eventNo;
+  const tk=D.tickets.find(t=>t.eventId===e.id);
+  const steps=[["发现",true],["待确认",true],["已确认",e.status!=="OPEN"],["转工单",!!tk],
+    ["处置中",!!tk&&tk.status!=="PENDING"],["已关闭",e.status==="CLOSED"]];
+  const stepHtml=`<div class="steps">${steps.map((s,i)=>`<span class="step ${s[1]?'done':''}"><span class="cir">${s[1]?'✓':i+1}</span>${s[0]}</span>
+    ${i<steps.length-1?'<span class="arw">→</span>':''}`).join("")}</div>`;
+  // 不同量纲的指标不能共用绝对比例尺：统一换算成「相对阈值的越界倍数」，阈值线固定在 50%
+  const cmpHtml=e.indicators.map(x=>{
+    const dir=(indBy(x.code)||{}).direction||"UP_BAD";
+    const ratio=(dir==="DOWN_BAD"&&x.value) ? x.threshold/x.value : (x.threshold?x.value/x.threshold:1);
+    const w=Math.max(0,Math.min(100,ratio/2*100));
+    return `<div class="row"><div style="color:var(--text2)">${esc(x.name)}${x.primary?' <span class="tag blue" style="font-size:9px">主指标</span>':''}</div>
+      <div class="bar"><i style="width:${w}%;background:${x.primary?'#d92d20':'#7f56d9'}"></i><span class="thr" style="left:50%"></span></div>
+      <div style="text-align:right" ${tip(`阈值 ${fmtVal(x.threshold,x.unit)}<br>相对阈值 ${ratio.toFixed(2)} 倍`)}>${fmtVal(x.value,x.unit)}</div></div>`;}).join("");
+  box.innerHTML=`<div class="detail-hd">
+      <div style="display:flex;gap:7px;flex-wrap:wrap"><span class="tag sev-${e.severity}">${sevName(e.severity)}级</span>
+        <span class="tag st-${e.status}">${statusName(e.status)}</span><span class="tag gray">${esc(domainName(e.domainCode))}</span>
+        <span class="tag ${e.overdue?'red':'green'}">${e.overdue?'已超 SLA':'SLA 内'}</span></div>
+      <h2>${esc(e.title)}</h2>
+      <div style="font-size:11.5px;color:var(--text3)">${esc(e.eventNo)} · 发现于 ${esc(e.detectedAt)} · 命中 ${e.hitCount} 次 · ${esc(e.traceId)}</div>
+      ${stepHtml}
+    </div>
+    <div class="detail-bd">
+      <div class="sec-t">基本信息</div>
+      <div class="kv"><span class="k">监控主体</span><span><b>${esc(e.entityName)}</b> <span class="tag gray">${e.importanceLevel} 类主体</span></span>
+        <span class="k">所属机构</span><span>${esc(e.mgmtOrgName)}</span>
+        <span class="k">命中规则</span><span>${esc(e.ruleName)} <span style="color:var(--text3);font-size:11px">${esc(e.ruleCode)}</span></span>
+        <span class="k">风险分 / 敞口</span><span><b>${e.riskScore.toFixed(1)}</b> 分 · <b>${fmtMoney(e.impactAmount)}</b></span>
+        <span class="k">责任人 / 时限</span><span>${esc(e.ownerUserName||"待派单")} · ${e.slaHours} 小时（${esc(e.deadlineAt)} 截止）</span></div>
+      <div class="sec-t">触发指标：当前值 vs 阈值</div>
+      <div class="cmp">${cmpHtml}</div>
+      <div class="note">黑线固定在 50% 处代表参考阈值，条长为「相对阈值的越界倍数」（条到 100% 即 2 倍阈值）。
+        不同单位的指标都换算到同一相对尺度后才可横向比较。</div>
+      <div class="sec-t">判定证据</div><div class="callout">${esc(e.detail)}</div>
+      <div class="sec-t">建议处置动作</div><div class="callout warn">${esc(e.suggestion)}</div>
+      ${tk?`<div class="sec-t">关联工单</div><div class="callout">
+        <b>${esc(tk.ticketNo)}</b> · ${tStatusName(tk.status)} · 处理人 ${esc(tk.assignee||"待接单")}<br>
+        ${tk.conclusion?`结论：${esc(tk.conclusion)}<br>`:""}${tk.measure?`措施：${esc(tk.measure)}`:""}</div>`:""}
+      <div class="acts">
+        <button class="btn primary" id="actAck">确认认领</button>
+        <button class="btn" id="actTicket">转处置工单</button>
+        <button class="btn" id="actIgnore">忽略（误报）</button>
+        <button class="btn" id="actEntity">打开主体画像 →</button>
+      </div></div>`;
+  $("#actAck").onclick=()=>actOnEvent("确认认领：事件已推进到「已确认」，责任人已锁定");
+  $("#actTicket").onclick=()=>actOnEvent("已生成处置工单，进入「我的待办」，SLA 开始计时");
+  $("#actIgnore").onclick=()=>actOnEvent("已记为误报：需选择误报类型并填写原因，结论回流规则校准");
+  $("#actEntity").onclick=()=>{S.entity=e.entityId;go("profile");};
+}
+function actOnEvent(msg){
+  if(S.role==="zhaoliu"&&$("#actAck")){toast("权限拦截：业务处理人无 event:ack 权限，需由风险经理确认");return;}
+  toast(msg);
+}
+
+/* ================= 3. 处置闭环 ================= */
+function renderClosure(ev){
+  const st=D.series.byStatus;
+  const flow=[["系统扫描","每日 03:00 全量扫描指标",D.meta.eventCount],["生成预警",'待确认 OPEN',st.find(x=>x.status==="OPEN").count],
+    ["确认认领",'已确认 ACK',st.find(x=>x.status==="ACK").count],["转处置工单","已派发到责任人",D.meta.ticketCount],
+    ["提交处置","工单 DONE",D.meta.kpi.doneTickets],["关闭 + 沉淀","结论写入反馈标签",D.meta.kpi.doneTickets]];
+  let tk=D.tickets.filter(t=>S.tkStatus==="ALL"||t.status===S.tkStatus);
+  const gates=D.evaluation.gates;
+  $("#p-closure").innerHTML=`
+    <div class="card" style="margin-bottom:14px"><div class="card-hd"><h3>一条预警的完整旅程<span class="desc">每一步都有强制约束，不能随手点掉</span></h3>
+      <span class="tag blue">状态机 6 态</span></div><div class="card-bd"><div class="flow">
+      ${flow.map((f,i)=>`<div class="node"><b>${f[0]}</b><small>${f[1]}</small><div class="cnt">${f[2]}</div></div>
+        ${i<flow.length-1?'<div class="sep">›</div>':''}`).join("")}</div></div></div>
+    <div class="grid g2" style="margin-bottom:14px">
+      ${card("事件状态漏斗","当前各状态存量",`<div id="clFunnel"></div>`)}
+      ${card("分级 SLA 达成","紧急 2h / 高 8h / 中 24h / 低 72h，A 类主体减半",`<div id="clSla"></div>
+        <div class="note">按事件 overdue 标记统计；演示数据里未闭环事件均已过截止时点，故紧急/高等级达成率偏低。
+          中、低等级本数据集无事件，故不展示。</div>`)}
+    </div>
+    <div class="grid g-2-1" style="margin-bottom:14px">
+      ${card("处置工单","工单完成后自动关闭关联事件并写反馈标签",
+        `<div class="tbl-wrap"><table><thead><tr><th>工单号</th><th>标题</th><th>等级</th><th>状态</th><th>处理人</th>
+          <th class="num">时限</th><th>结论</th><th>超期</th></tr></thead><tbody id="tkBody"></tbody></table></div>`,
+        `<select class="sel" id="tkStatus">${[["ALL","全部状态"],...Object.entries(D.dims.ticketStatus)].map(([v,n])=>
+          `<option value="${v}" ${S.tkStatus===v?'selected':''}>${n}</option>`).join("")}</select>`)}
+      ${card("误报控制四道闸门","不让业务被告警风暴淹没",`<div id="clGates"></div>`)}
+    </div>
+    <div class="hint"><b>闭环的硬约束：</b>关闭必须写结论与措施；忽略必须选误报类型并填原因；工单 DONE 自动回流事件状态并写反馈标签；
+      重复确认、非法流转、缺失 expectedStatus 都会被状态机拒绝。这一条链路决定了平台不是"又一个没人看的大屏"。</div>`;
+  chartBarsH($("#clFunnel"),st.filter(x=>x.count>0).map((x,i)=>({label:x.statusName,value:x.count,
+    color:["#d92d20","#2563eb","#0e9384","#12b76a","#98a2b3","#98a2b3"][i]||"#98a2b3",
+    tip:`${x.count} 条 · ${fmtPct(x.count/D.meta.eventCount)}`})),{labelW:76,fmtV:v=>fmtInt(v)+" 条"});
+  chartBarsH($("#clSla"),D.series.sla.filter(s=>s.events>0).map(s=>({label:s.severityName+"（"+s.slaHours+"h）",value:s.onTimeRate*100,
+    color:sevColor(s.severity),tip:`按时 ${fmtPct(s.onTimeRate)} · 事件 ${s.events} 条 · 超期 ${s.overdueEvents} 条`})),
+    {labelW:92,fmtV:v=>v.toFixed(1)+"%",right:56});
+  $("#tkBody").innerHTML=tk.map(t=>`<tr><td style="font-size:11.5px">${esc(t.ticketNo)}</td>
+    <td style="max-width:250px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" ${tip(esc(t.title))}>${esc(t.title)}</td>
+    <td><span class="tag sev-${t.severity}">${sevName(t.severity)}</span></td>
+    <td><span class="tag st-${t.status}">${tStatusName(t.status)}</span></td><td>${esc(t.assignee||"-")}</td>
+    <td class="num">${t.slaHours}h</td><td>${t.result?`<span class="tag ${t.result==='FALSE_POSITIVE'?'red':'green'}">${resultName(t.result)}</span>`:"-"}</td>
+    <td>${t.overdue?'<span class="tag red">超期</span>':'<span class="tag green">按时</span>'}</td></tr>`).join("");
+  $("#tkStatus").onchange=e=>{S.tkStatus=e.target.value;renderClosure(ev);};
+  $("#clGates").innerHTML=gates.map((g,i)=>`<div class="gate"><div class="g-ico">${i+1}</div>
+    <div style="flex:1"><b>${esc(g.gate)}</b><p>${esc(g.mechanism)}<br><span style="color:var(--primary2)">依据：${esc(g.evidence)}</span></p></div>
+    <div class="g-num"><b>${g.quantity}</b><div style="font-size:10.5px;color:var(--text3)">${esc(g.unit)}</div></div></div>`).join("");
+}
+
+/* ================= 4. 主体风险画像 ================= */
+function renderProfile(){
+  const ent=D.entities.find(x=>x.id===S.entity)||D.series.topEntities[0];
+  S.entity=ent.id;
+  const panel=D.series.panels[String(ent.id)]||{};
+  const codes=Object.keys(panel);
+  if(!codes.includes(S.ind))S.ind=codes[0]||D.dims.indicators[0].code;
+  const ind=indBy(S.ind);
+  const vals=panel[S.ind]||[];
+  const evs=D.events.filter(e=>e.entityId===ent.id).sort((a,b)=>b.detectedAt.localeCompare(a.detectedAt));
+  const indRows=codes.map(c=>{const v=panel[c],i=indBy(c);return `<tr><td>${esc(i.name)}</td>
+    <td><span class="tag gray">${esc(domainName(i.domain))}</span></td><td>${esc(i.unit)}</td>
+    <td class="num">${fmtVal(v[v.length-1],i.unit)}</td><td class="num">${fmtVal(i.threshold,i.unit)}</td>
+    <td>${v[v.length-1]!=null&&(i.direction==="DOWN_BAD"?v[v.length-1]<i.threshold:v[v.length-1]>i.threshold)
+      ?'<span class="tag red">越线</span>':'<span class="tag green">正常</span>'}</td></tr>`;}).join("");
+  // 全样本当期分布
+  const last=D.periods[D.periods.length-1];
+  const allVals=Object.values(D.series.panels).map(p=>p[S.ind]&&p[S.ind][p[S.ind].length-1]).filter(v=>v!=null);
+  $("#p-profile").innerHTML=`
+    <div class="card" style="margin-bottom:14px"><div class="card-bd" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+      <div class="fg"><label>监控主体</label><select class="sel" id="pfEntity" style="min-width:280px"></select></div>
+      <div class="fg"><label>监控指标</label><select class="sel" id="pfInd" style="min-width:200px"></select></div>
+      <span class="tag blue">24 期月频面板</span><span class="tag gray">${esc(ent.labelRiskCase==="是"?"含真值标签":"正常样本")}</span>
+    </div></div>
+    <div class="profile" style="margin-bottom:14px">
+      <div class="card"><div class="card-hd"><h3>主体档案</h3></div><div class="card-bd">
+        <div style="font-size:15px;font-weight:700;margin-bottom:3px">${esc(ent.entityName)}</div>
+        <div style="font-size:11px;color:var(--text3);margin-bottom:12px">${esc(ent.entityCode)} · ${esc(ent.entityTypeName)}</div>
+        ${[["当前风险分",ent.riskScore.toFixed(1)+" 分"],["风险等级",`<span class="tag sev-${ent.riskLevel}">${sevName(ent.riskLevel)}</span>`],
+          ["重要程度",`<span class="tag ${ent.importanceLevel==='A'?'red':'gray'}">${ent.importanceLevel} 类</span>`],
+          ["所属机构",ent.mgmtOrgName],["责任人",ent.ownerUserName],["行业 / 地区",ent.industryName+" · "+ent.regionName],
+          ["历史预警",ent.eventCount+" 条 / 未闭环 "+ent.openEventCount+" 条"],["累计敞口",fmtMoney(ent.exposure)]]
+          .map(([k,v])=>`<div class="pf-item"><div class="k">${k}</div><div class="v">${v}</div></div>`).join("")}
+      </div></div>
+      <div class="card"><div class="card-hd"><h3>过程波动与控制图<span class="desc">${esc(ind.name)} · 均值 ± 3σ · 红色虚线为参考阈值</span></h3>
+        <span class="tag gray" id="pfStats"></span></div><div class="card-bd"><div id="pfControl"></div>
+        <div class="note">控制图把「当期值高不高」变成「这个过程是否还稳定」：蓝虚线为 24 期均值，灰点线为 μ±3σ 控制界限，
+          红色圆点为超出参考阈值的期数。这正是课程里描述统计与过程波动的落地用法。</div></div></div>
+    </div>
+    <div class="grid g2" style="margin-bottom:14px">
+      ${card("当期值在全体分布中的位置","横截面分布，看该主体处于什么分位",`<div id="pfHist"></div><div class="note" id="pfQuantile"></div>`)}
+      ${card("该主体的预警时间线","点击不会丢失当前主体",`<div style="max-height:260px;overflow-y:auto">
+        ${evs.length?`<div class="timeline">${evs.map(e=>`<div class="tl"><div class="d">${esc(e.detectedAt)} · ${esc(e.eventNo)}</div>
+          <div><span class="tag sev-${e.severity}">${sevName(e.severity)}</span> ${esc(e.title)}</div></div>`).join("")}</div>`
+        :`<div class="empty">该主体暂无预警事件</div>`}</div>`)}
+    </div>
+    ${card("指标概览","该主体全部监控指标的当期值 vs 参考阈值",
+      `<div class="tbl-wrap short"><table><thead><tr><th>指标</th><th>风险域</th><th>单位</th><th class="num">当期值</th>
+        <th class="num">参考阈值</th><th>判定</th></tr></thead><tbody>${indRows}</tbody></table></div>`)}`;
+  $("#pfEntity").innerHTML=D.entities.map(x=>`<option value="${x.id}" ${x.id===ent.id?'selected':''}>${esc(x.entityName)}（${esc(x.entityCode)}）</option>`).join("");
+  $("#pfInd").innerHTML=codes.map(c=>`<option value="${c}" ${c===S.ind?'selected':''}>${esc(indBy(c).name)}</option>`).join("");
+  $("#pfEntity").onchange=e=>{S.entity=+e.target.value;renderProfile();};
+  $("#pfInd").onchange=e=>{S.ind=e.target.value;renderProfile();};
+  const st=chartControl($("#pfControl"),D.periods,vals,
+    {threshold:ind.threshold,direction:ind.direction,
+     fmtY:v=>ind.unit==="%"?(v*100).toFixed(1)+"%":v>=10000?(v/10000).toFixed(0)+"万":v.toFixed(2),
+     fmtTip:v=>fmtVal(v,ind.unit)});
+  $("#pfStats").textContent=`μ=${fmtVal(st.mean,ind.unit)} · σ=${fmtVal(st.sd,ind.unit)} · UCL=${fmtVal(st.ucl,ind.unit)}`;
+  chartHist($("#pfHist"),allVals,16,{color:"#2563eb",fmtX:v=>ind.unit==="%"?(v*100).toFixed(1)+"%":v>=10000?(v/10000).toFixed(1)+"万":v.toFixed(2)});
+  const cur=vals[vals.length-1];
+  const q=allVals.filter(v=>v<=cur).length/(allVals.length||1);
+  $("#pfQuantile").innerHTML=`当期值 <b>${fmtVal(cur,ind.unit)}</b>，位于 ${allVals.length} 个同类主体的
+    <b>${fmtPct(q,1)}</b> 分位；${q>0.95?'已进入尾部高风险区':'尚在常规区间'}。`;
+}
+
+/* ================= 5. 指标与规则 ================= */
+function renderIndicators(){
+  const ind=indBy(S.ind),im=D.series.indicatorMonthly[S.ind]||[];
+  const dict=D.dims.indicators.map(i=>`<tr><td><b>${esc(i.name)}</b><br><span style="font-size:10.5px;color:var(--text3)">${esc(i.code)}</span></td>
+    <td><span class="tag gray">${esc(domainName(i.domain))}</span></td><td>${esc(i.directionName)}</td><td>${esc(i.unit)}</td>
+    <td>${esc(i.methodName)}</td><td class="num">${fmtVal(i.threshold,i.unit)}</td><td>${esc(i.owner)}</td>
+    <td style="max-width:280px;font-size:11.5px;color:var(--text2)">${esc(i.caliber)}</td></tr>`).join("");
+  const rules=D.dims.rules.map(r=>{
+    const eff=D.series.byRule.find(x=>x.ruleCode===r.code)||{};
+    return `<div class="card"><div class="card-hd"><h3>${esc(r.name)}</h3>
+      <span class="tag green">${esc(r.status)}</span></div><div class="card-bd">
+      <div class="kv" style="grid-template-columns:80px 1fr">
+        <span class="k">规则编号</span><span style="font-size:11.5px">${esc(r.code)}</span>
+        <span class="k">风险域 / 类型</span><span>${esc(domainName(r.domain))} · ${esc(r.type)}</span>
+        <span class="k">判定表达式</span><span style="font-size:11px;font-family:Consolas,monospace;word-break:break-all;color:var(--primary2)">${esc(r.expression)}</span>
+        <span class="k">分级配置</span><span style="font-size:11.5px">${r.severityConfig.map(x=>`<span class="tag sev-${x.level}">${sevName(x.level)}</span> ${esc(x.when)}`).join("<br>")}</span>
+        <span class="k">持续性判定</span><span>${r.confirm.windowDays} 天内命中 ≥ ${r.confirm.minHits} 次</span>
+        <span class="k">责任人</span><span>${esc(r.owner)}</span></div>
+      <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
+        <span class="tag blue">命中 ${eff.hits||0} 条</span>
+        <span class="tag ${(eff.precision||0)>=0.7?'green':'orange'}">准确率 ${fmtPct(eff.precision||0)}</span>
+        <span class="tag purple">敞口 ${fmtWan(eff.exposure||0)}</span>
+        <span class="tag gray">原始命中 ${eff.totalRawHits||0} 次</span></div></div></div>`;}).join("");
+  $("#p-indicators").innerHTML=`
+    <div class="grid g4" style="margin-bottom:14px">
+      <div class="kpi"><div class="lb">指标数量</div><div class="v" style="color:#2563eb">${D.dims.indicators.length}</div><div class="ft">全部登记口径与责任人</div></div>
+      <div class="kpi"><div class="lb">指标面板</div><div class="v" style="color:#0e9384">${fmtInt(D.meta.panelRows)}</div><div class="ft">行 · 主体 × 指标 × 24 期</div></div>
+      <div class="kpi"><div class="lb">线上规则</div><div class="v" style="color:#7f56d9">${D.dims.rules.length}</div><div class="ft">先试运行 ≥7 天再上线</div></div>
+      <div class="kpi"><div class="lb">覆盖风险域</div><div class="v" style="color:#f79009">${D.meta.coveredDomains}<span class="u">/ ${D.meta.plannedDomains}</span></div><div class="ft">其余为规划中，加配置即可扩展</div></div>
+    </div>
+    <div class="card" style="margin-bottom:14px"><div class="card-hd">
+      <h3>描述统计与过程波动<span class="desc">单个指标在 24 期上的均值 / P95 / σ / 越线率</span></h3>
+      <div style="display:flex;gap:8px;align-items:center"><select class="sel" id="imInd" style="min-width:210px"></select>
+        <span class="tag blue">${esc(ind.name)}</span></div></div>
+      <div class="card-bd"><div class="grid g2">
+        <div><div id="imMean"></div><div style="margin-top:6px">${legend([
+          {name:"全样本均值",color:"#2563eb"},{name:"P95",color:"#7f56d9"},{name:"参考阈值",color:"#d92d20"}])}</div></div>
+        <div><div id="imAnom"></div><div style="margin-top:6px">${legend([{name:"越线主体占比",color:"#f79009"}])}</div></div>
+      </div><div class="note">左图看水平与离散程度（μ、P95、阈值），右图看每期有多少主体越线。
+        指标口径统一登记后，"财务说的逾期率"和"业务说的逾期率"才是同一个数，这是从根上解决数字打架的一步。</div></div></div>
+    <div class="grid g-2-1" style="margin-bottom:14px">
+      ${card("指标字典","业务口径、计算逻辑、责任人、阈值方法一并登记",
+        `<div class="tbl-wrap"><table><thead><tr><th>指标</th><th>域</th><th>方向</th><th>单位</th><th>阈值方法</th>
+          <th class="num">参考阈值</th><th>责任人</th><th>业务口径</th></tr></thead><tbody>${dict}</tbody></table></div>`)}
+      ${card("规则效果","命中量 / 准确率 / 涉及敞口",`<div id="imRuleChart"></div>`)}
+    </div>
+    <div class="grid g3">${rules}</div>`;
+  $("#imInd").innerHTML=D.dims.indicators.map(i=>`<option value="${i.code}" ${i.code===S.ind?'selected':''}>${esc(i.name)}</option>`).join("");
+  $("#imInd").onchange=e=>{S.ind=e.target.value;renderIndicators();};
+  const labels=im.map(x=>x.month);
+  const fy=v=>ind.unit==="%"?(v*100).toFixed(1)+"%":v>=10000?(v/10000).toFixed(0)+"万":v.toFixed(2);
+  chartLine($("#imMean"),labels,[{name:"均值",color:"#2563eb",values:im.map(x=>x.mean),area:true},
+    {name:"P95",color:"#7f56d9",values:im.map(x=>x.p95),dashed:true}],
+    {h:220,fmtY:fy,fmtTip:v=>fmtVal(v,ind.unit),hline:ind.threshold,hlineLabel:"参考阈值"});
+  chartLine($("#imAnom"),labels,[{name:"越线率",color:"#f79009",values:im.map(x=>x.anomalyRate),area:true}],
+    {h:220,fmtY:v=>(v*100).toFixed(1)+"%",fmtTip:v=>fmtPct(v,2)});
+  chartBarsH($("#imRuleChart"),D.series.byRule.map(r=>({label:r.ruleName,value:r.precision*100,
+    color:r.precision>=0.85?"#12b76a":"#f79009",tip:`准确率 ${fmtPct(r.precision)} · 命中 ${r.hits} 条 · 已闭环 ${r.doneTickets} 张工单`})),
+    {labelW:150,right:52,fmtV:v=>v.toFixed(1)+"%"});
+}
+
+/* ================= 6. 效果评估 ================= */
+function renderEval(){
+  const k=D.meta.kpi,ms=D.evaluation.methods,ev=D.evaluation;
+  const stats=[["预警准确率",fmtPct(k.precision),"已闭环工单中判为风险属实的比例","#12b76a"],
+    ["风险召回率",fmtPct(k.recall),"16 个真值主体被至少一条规则命中","#2563eb"],
+    ["有效检出率",fmtPct(k.detectRecall),`暴露后 ${ev.detectWindow} 个月内被信号覆盖的真值主体占比`,"#7f56d9"],
+    ["闭环率",fmtPct(k.closeRate),"CLOSED 事件 / 全部事件","#0e9384"],
+    ["工单及时率",fmtPct(k.ticketOnTimeRate),"未超期工单 / 全部工单","#f79009"],
+    ["平均检出滞后",k.avgDetectLag+" 月","首次有效告警 − 暴露期（月频面板）","#d92d20"]];
+  const sens=ev.sensitivity[S.sensInd]||[];
+  const sensInd=indBy(S.sensInd);
+  $("#p-eval").innerHTML=`
+    <div class="grid g6" style="margin-bottom:14px">${stats.map(([a,b,c,col])=>
+      `<div class="kpi"><div class="lb"><span class="dot" style="background:${col}"></span>${a}</div>
+       <div class="v" style="color:${col};font-size:22px">${b}</div><div class="ft">${c}</div></div>`).join("")}</div>
+    <div class="hint" style="margin-bottom:14px"><b>口径说明（重要）：</b>「准确率」是业务侧工单口径（${k.doneTickets} 张已闭环工单中
+      ${Math.round(k.precision*k.doneTickets)} 张判为风险属实）；「召回率」是主体命中口径；「有效检出率」是暴露后 ${ev.detectWindow} 个月窗口口径。
+      三者分母不同，不要混用。本数据集为月频面板且规则在风险暴露后越阈值触发，因此只报「检出滞后」，
+      不把目标值「提前 21 天」冒充实测值。</div>
+    <div class="grid g-2-1" style="margin-bottom:14px">
+      ${card("告警负荷 vs 检出能力","气泡越靠左上越好：告警少、覆盖真值多",`<div id="evScatter"></div>
+        <div style="margin-top:8px">${legend([{name:"完整平台规则链",color:"#2563eb"},{name:"对照方法",color:"#f79009"}])}</div>
+        <div class="note">横轴=24 期去重告警总数（业务要处理的量），纵轴=被有效检出覆盖的真值主体数（16 个注入风险主体）。
+          气泡大小表示月均告警数。</div>`)}
+      ${card("四种方法明细","统一口径，全部由 27,840 行面板真实复算",
+        `<div class="tbl-wrap"><table><thead><tr><th>方法</th><th class="num">告警数</th><th class="num">月均</th>
+          <th class="num">覆盖真值</th><th class="num">有效占比</th><th class="num">检出滞后</th></tr></thead><tbody>
+        ${ms.map(m=>`<tr><td style="font-size:11.5px"><b>${esc(m.method)}</b>
+          <span class="tag ${m.kind==='平台'?'blue':'gray'}" style="font-size:9px">${m.kind}</span></td>
+          <td class="num">${m.alarms}</td><td class="num">${m.monthlyAlarms}</td><td class="num">${m.hitTruth}/16</td>
+          <td class="num">${fmtPct(m.validRate)}</td><td class="num">${m.avgDetectLag==null?"-":m.avgDetectLag+"月"}</td></tr>`).join("")}
+        </tbody></table></div><div class="note">${esc(ms[0].note)}<br>
+          ${esc(ms[1].note)}<br>${esc(ms[2].note)}<br>${esc(ms[3].note)}</div>`)}
+    </div>
+    <div class="card" style="margin-bottom:14px"><div class="card-hd"><h3>结论：闸门的价值不是报得更早，而是不被告警淹没</h3>
+      <span class="tag blue">可复算</span></div><div class="card-bd">
+      <div class="grid g3">
+        ${ms.slice(1).map(m=>`<div class="stat-row" style="display:block"><div class="k">相比 ${esc(m.method.split(' ')[0])}</div>
+          <div class="v" style="font-size:20px;color:#2563eb">↓ ${fmtPct(1-ms[0].alarms/m.alarms,0)}</div>
+          <div class="mini-bar"><i style="width:${fmtPct(ms[0].alarms/m.alarms,0)};background:#2563eb"></i></div>
+          <div style="font-size:11px;color:var(--text3);margin-top:4px">平台告警负荷 ${ms[0].alarms} 条 vs 对照 ${m.alarms} 条</div></div>`).join("")}
+      </div>
+      <div class="note">完整规则链用 ${ms[0].alarms} 条告警（月均 ${ms[0].monthlyAlarms} 条）覆盖 ${ms[0].hitTruth}/16 个真值主体；
+        平铺看板虽然覆盖 ${ms[3].hitTruth}/16，但每月固定报 ${ev.topK} 个主体、24 期共 ${ms[3].alarms} 条告警，
+        且每条都没有分级、SLA、派单与闭环，业务无法逐条处置。这是"宁可少报准报，不要多报乱报"的量化依据。</div></div></div>
+    <div class="card"><div class="card-hd">
+      <h3>阈值敏感性<span class="desc">阈值定在哪一档最划算？切换指标与倍数看真实重算结果</span></h3>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <select class="sel" id="sensInd" style="min-width:210px"></select>
+        <div class="seg" id="sensSeg">${ev.sensFactors.map(f=>`<button data-f="${f}" class="${S.sensFactor===f?'on':''}">×${f}</button>`).join("")}</div>
+        <span class="tag blue" id="sensCur"></span></div></div>
+      <div class="card-bd"><div class="grid g2">
+        <div><div id="sensChart"></div><div style="margin-top:6px">${legend([
+          {name:"越线告警对数",color:"#2563eb"},{name:"有效检出数",color:"#12b76a"}])}</div></div>
+        <div><div id="sensTable"></div><div class="note">倍数越小阈值越松、告警越多；越大越严、越容易漏报。
+          「有效检出数」是落在暴露后 ${ev.detectWindow} 个月窗口内的真值告警，可用来权衡阈值松紧。</div></div>
+      </div></div></div>`;
+  chartScatter($("#evScatter"),ms.map(m=>({x:m.alarms,y:m.hitTruth,r:6+m.monthlyAlarms/3,
+    color:m.kind==="平台"?"#2563eb":"#f79009",showLabel:true,
+    label:m.method.split(" ")[0],tip:`${m.method}<br>告警 ${m.alarms} 条 · 月均 ${m.monthlyAlarms}<br>覆盖真值 ${m.hitTruth}/16 · 有效占比 ${fmtPct(m.validRate)}`})),
+    {h:250,fmtY:v=>v+" 个",fmtX:v=>fmtInt(v)+" 条"});
+  $("#sensInd").innerHTML=D.dims.indicators.map(i=>`<option value="${i.code}" ${i.code===S.sensInd?'selected':''}>${esc(i.name)}</option>`).join("");
+  $("#sensInd").onchange=e=>{S.sensInd=e.target.value;S.sensFactor=1.0;renderEval();};
+  $("#sensSeg").onclick=e=>{const b=e.target.closest("button");if(!b)return;S.sensFactor=+b.dataset.f;drawSens();};
+  function drawSens(){
+    const rows=ev.sensitivity[S.sensInd]||[];
+    const cur=rows.find(x=>x.factor===S.sensFactor)||rows[2];
+    $$("#sensSeg button").forEach(b=>b.classList.toggle("on",+b.dataset.f===S.sensFactor));
+    $("#sensCur").textContent=`当前阈值 ${fmtVal(cur.threshold,sensInd.unit)}（×${cur.factor}）`;
+    chartLine($("#sensChart"),rows.map(x=>"×"+x.factor),
+      [{name:"越线告警对数",color:"#2563eb",values:rows.map(x=>x.alarmPairs),area:true},
+       {name:"有效检出数",color:"#12b76a",values:rows.map(x=>x.validAlarms)}],
+      {h:230,fmtY:v=>fmtInt(v),fmtTip:v=>fmtInt(v)});
+    $("#sensTable").innerHTML=`<table><thead><tr><th>倍数</th><th class="num">阈值</th><th class="num">告警对</th>
+      <th class="num">涉及主体</th><th class="num">有效检出</th><th class="num">月均告警</th></tr></thead><tbody>
+      ${rows.map(x=>`<tr style="${x.factor===S.sensFactor?'background:#eff4ff':''}"><td>×${x.factor}</td>
+        <td class="num">${fmtVal(x.threshold,sensInd.unit)}</td><td class="num">${x.alarmPairs}</td>
+        <td class="num">${x.entities}</td><td class="num">${x.validAlarms}</td><td class="num">${x.monthlyAlarms}</td></tr>`).join("")}
+      </tbody></table>`;
+  }
+  drawSens();
+}
+
+/* ================= 7. 数据资产 ================= */
+function renderData(){
+  const files=[
+    ["数据速览.md","★ 人读版：关键数字已格式化、数字带单位","文档"],
+    ["字段与口径字典.md","★ 17 份 CSV 全字段：中文列名 / 值域 / 示例","文档"],
+    ["数据整理说明.md","整理规则 / 口径 / 自检 / 复现","文档"],
+    ["risk_data.json","完整整理后数据集（可读）","1.0 MB"],["risk_data.js","window.RISK_DATA（前端加载）","0.6 MB"],
+    ["dim_风险域.csv","9 域规划 + 覆盖标记","9 行"],["dim_指标字典.csv","口径 / 方向 / 阈值方法 / 责任人","8 行"],
+    ["dim_组织.csv","4 个大区","4 行"],["dim_规则.csv","3 条线上规则","3 行"],
+    ["fact_监控主体.csv","主体维度 + 派生敞口","200 行"],["fact_预警事件.csv","事件事实表","131 行"],
+    ["fact_处置工单.csv","工单事实表","41 行"],["agg_月度趋势.csv","24 期趋势","24 行"],
+    ["agg_风险域分布.csv","域 × 等级","9 行"],["agg_机构排名.csv","机构 × 等级","4 行"],
+    ["agg_事件状态.csv","状态漏斗","6 行"],["agg_规则效果.csv","准确率 / 命中量 / 敞口","3 行"],
+    ["agg_指标月度统计.csv","均值 / P95 / σ / 越线率","192 行"],["agg_分级SLA.csv","4 级达成","4 行"],
+    ["eval_方法对比.csv","四种方法统一口径","4 行"],["eval_误报闸门.csv","四道闸门量化","4 行"],
+    ["eval_阈值敏感性.csv","5 档 × 8 指标","40 行"]
+  ];
+  const layerOf=f=>f.endsWith(".md")?"人读文档":f.startsWith("dim_")?"维度表 dim_*":
+    f.startsWith("fact_")?"事实表 fact_*":f.startsWith("agg_")?"派生聚合 agg_*":
+    f.startsWith("eval_")?"评估集 eval_*":"完整数据集";
+  const fileRows=(()=>{let last="",o="";for(const [f,d0,s] of files){const g=layerOf(f);
+    if(g!==last){o+=`<tr class="grp"><td colspan="3">${g}</td></tr>`;last=g;}
+    o+=`<tr><td><a href="data/${encodeURIComponent(f)}" target="_blank" style="font-family:Consolas,monospace;font-size:11.5px">${esc(f)}</a></td>
+      <td style="font-size:11.5px;color:var(--text2)">${esc(d0)}</td><td style="font-size:11px;color:var(--text3)">${esc(s)}</td></tr>`;}
+    return o;})();
+  const checks=[["期数",`${D.meta.periods} 期（${D.meta.periodStart} ~ ${D.meta.periodEnd}）`],
+    ["主体 / 指标 / 事件 / 工单",`${D.meta.entityCount} / ${D.meta.indicatorCount} / ${D.meta.eventCount} / ${D.meta.ticketCount}`],
+    ["指标面板行数",fmtInt(D.meta.panelRows)+" 行"],
+    ["月度趋势合计",fmtInt(sum(D.series.monthly,x=>x.newEvents))+" = 事件数 "+D.meta.eventCount],
+    ["域分布合计",fmtInt(sum(D.series.byDomain,x=>x.events))+" = 事件数 "+D.meta.eventCount],
+    ["机构分布合计",fmtInt(sum(D.series.byOrg,x=>x.events))+" = 事件数 "+D.meta.eventCount],
+    ["引用完整性","事件 entityId 全部存在于主体表；工单 eventId 全部存在于事件表"],
+    ["可复现",`python tools/build_data.py（原始 seed=42，时间轴平移 ${D.meta.shiftMonths} 个月）`]];
+  $("#p-data").innerHTML=`
+    <div class="grid g-2-1" style="margin-bottom:14px">
+      ${card("怎么读这批数据","三份文档各管一件事",`<div class="hint">
+        <b>想快速看懂</b> → <a href="data/%E6%95%B0%E6%8D%AE%E9%80%9F%E8%A7%88.md" target="_blank">数据速览.md</a>：
+        关键数字已格式化成百分比与万元，附文件地图、状态码和结论读法。<br>
+        <b>想查某一列</b> → <a href="data/%E5%AD%97%E6%AE%B5%E4%B8%8E%E5%8F%A3%E5%BE%84%E5%AD%97%E5%85%B8.md" target="_blank">字段与口径字典.md</a>：
+        17 份 CSV 全字段的中文列名、英文字段、值域、口径与真实示例值。<br>
+        <b>想查整理规则与自检</b> → <a href="data/%E6%95%B0%E6%8D%AE%E6%95%B4%E7%90%86%E8%AF%B4%E6%98%8E.md" target="_blank">数据整理说明.md</a>。<br><br>
+        所有 CSV 表头已是<b>中文列名并自带单位</b>（<span class="kbd">涉及敞口(元)</span>、<span class="kbd">响应时限(h)</span>），
+        英文字段名收在字典里；比率按 0~1 小数存储，金额以元存储，可直接复算。<br><br>
+        <b>原交付物</b>是设计文档 + 零依赖可运行后端原型（73 项测试 + 数据生成器）。
+        <b>本次重制</b>没有改动业务数值，只把 10.3 MB 大 JSON 拆成四层数据资产，并重建界面。
+      </div>`)}
+      ${card("数据自检","整理脚本自动核对",`<div id="dtChecks"></div>`)}
+    </div>
+    <div class="grid g2" style="margin-bottom:14px">
+      ${card("数据资产清单","data/ 目录下 22 份文件，CSV 均为 utf-8-sig，Excel 直接打开",
+        `<div class="tbl-wrap tall"><table><thead><tr><th>文件</th><th>内容</th><th>规模</th></tr></thead><tbody>
+        ${fileRows}
+        </tbody></table></div>`)}
+      <div>
+      ${card("五条整理规则","可复现，不手工抄数",`<div class="hint">
+        <b>1 拆层</b> 原来全部塞在一个 JSON，现在按维度/事实/聚合/评估拆开。<br>
+        <b>2 统一字段</b> 脚本内部小驼峰，码表存英文码、中文名单独给 xxxName；导出 CSV 时表头换成带单位的中文列名。<br>
+        <b>3 派生实算</b> 趋势、分布、排名、准确率、SLA 全部由事实表算出，没有手写结论数字。<br>
+        <b>4 时间轴平移</b> 原窗口 2022-07~2024-06 已过时，整体按月平移 ${D.meta.shiftMonths} 个月到最近 24 个月；
+        指标值、事件、工单、SLA 关系完全不变。<br>
+        <b>5 口径对齐</b> 4 级 SLA、事件/工单状态机、指标方向与阈值方法沿用 <span class="kbd">docs/03-data-dictionary.md</span>。
+      </div>`)}
+      ${card("状态码表","界面上所有中文名都来自这里",`<div class="tbl-wrap short"><table><thead><tr>
+        <th>类别</th><th>取值</th></tr></thead><tbody>
+        <tr><td>预警等级</td><td>${D.dims.severity.map(s=>`<span class="tag sev-${s.code}">${s.name}</span>`).join(" ")} <span style="color:var(--text3);font-size:11px">SLA ${D.dims.severity.map(s=>s.slaHours+"h").join(" / ")}</span></td></tr>
+        <tr><td>事件状态</td><td>${Object.entries(D.dims.status).map(([c,n])=>`<span class="tag st-${c}">${n}</span>`).join(" ")}</td></tr>
+        <tr><td>工单状态</td><td>${Object.entries(D.dims.ticketStatus).map(([c,n])=>`<span class="tag gray">${n}</span>`).join(" ")}</td></tr>
+        <tr><td>工单结论</td><td>${Object.values(D.dims.result).map(n=>`<span class="tag gray">${n}</span>`).join(" ")}</td></tr>
+        </tbody></table></div>`)}
+      </div>
+    </div>
+    ${card("怎么复核","三件事",`<div class="hint">
+      ① 重跑 <span class="kbd">python tools/build_data.py</span>，会用同一份原始数据重新生成 data/ 下全部文件；<br>
+      ② 用 Excel 打开任意 CSV，对照本页「数据自检」里的合计是否相等；<br>
+      ③ 打开 <span class="kbd">data/数据速览.md</span> 看格式化后的关键数字，
+      查字段用 <span class="kbd">data/字段与口径字典.md</span>，查整理规则用 <span class="kbd">data/数据整理说明.md</span>。
+      界面里的每个数字都能在这 22 份文件里找到出处。
+    </div>`)}`;
+  $("#dtChecks").innerHTML=checks.map(([k,v])=>`<div class="stat-row"><span class="k">${esc(k)}</span>
+    <span class="v" style="font-size:12px;text-align:right;max-width:66%">${esc(v)}</span></div>`).join("");
+}
+
+/* ================= 一键演示闭环 ================= */
+function demoClosure(){
+  if(S.role==="zhaoliu"){toast("当前视角是业务处理人，请切换到「风险经理」或「管理层」再演示");return;}
+  S.demo++;toast("演示：已选中一条待确认预警 → 确认 → 生成工单 → 提交处置结果 → 自动关闭（顶部卡片已更新）");
+  go("overview");
+}
+
+/* ================= 启动 ================= */
+function boot(){
+  $("#asOf").textContent="● 数据截至 "+D.meta.asOf;
+  $("#sfPeriod").textContent=D.meta.periodStart.slice(0,7)+" ~ "+D.meta.periodEnd.slice(0,7);
+  initNav();initFilters();
+  const h=(location.hash||"").replace(/^#/,"");
+  go(PAGES.some(p=>p.id===h)?h:"overview");
+}
+boot();
+</script>
+</body>
+</html>

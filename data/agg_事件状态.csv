@@ -1,0 +1,7 @@
+﻿状态码,状态中文名,条数(条)
+OPEN,待确认,77
+ACK,已确认,25
+DISPOSING,处置中,0
+CLOSED,已关闭,21
+IGNORED,已忽略,8
+MERGED,已合并,0
